@@ -10,6 +10,7 @@ public static class GameEncyclopediaUIBuilder
 {
     private const string PrefabPath = "Assets/Resources/UI/Encyclopedia/GameEncyclopediaUI.prefab";
     private const string DefinitionPath = "Assets/Game/Encyclopedia/GameEncyclopedia.asset";
+    private const string ArtPath = "Assets/Resources/UI/Encyclopedia/LightFantasy/";
     private static readonly Color Board = new(0.10f, 0.09f, 0.08f, 0.98f);
     private static readonly Color Panel = new(0.16f, 0.14f, 0.12f, 1f);
     private static readonly Color Gold = new(0.87f, 0.78f, 0.59f, 1f);
@@ -52,28 +53,59 @@ public static class GameEncyclopediaUIBuilder
         GameObject board = Box("Board", window.transform, Board);
         Place(board, Vector2.zero, new Vector2(1400f, 820f));
         PopupViewportFit.Configure(board, new Vector2(1400f, 820f));
+        Image boardImage = board.GetComponent<Image>();
+        boardImage.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath + "encyclopedia_board_v1.png");
+        boardImage.color = Color.white;
+        boardImage.preserveAspect = false;
 
         TMP_Text heading = Label("Heading", board.transform, font, 44f, Gold, TextAlignmentOptions.Center);
         heading.text = "GAME ENCYCLOPEDIA";
-        Place(heading.gameObject, new Vector2(0f, 360f), new Vector2(1100f, 60f));
+        heading.enableAutoSizing = true;
+        heading.fontSizeMin = 20f;
+        heading.fontSizeMax = 40f;
+        Place(heading.gameObject, new Vector2(0f, 364f), new Vector2(280f, 44f));
 
-        Button close = MakeButton("CloseButton", board.transform, font, "X", 30f);
-        Place(close.gameObject, new Vector2(650f, 360f), new Vector2(60f, 60f));
+        Button close = MakeButton("CloseButton", board.transform, font, string.Empty, 30f);
+        Place(close.gameObject, new Vector2(612f, 362f), new Vector2(48f, 48f));
+        Image closeImage = close.GetComponent<Image>();
+        closeImage.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath + "encyclopedia_close_v1.png");
+        closeImage.color = Color.white;
+
+        TMP_Text closeLabel = close.GetComponentInChildren<TMP_Text>(true);
+        if (closeLabel != null)
+            closeLabel.enabled = false;
 
         GameObject list = Box("PageList", board.transform, Panel);
         Place(list, new Vector2(-480f, -40f), new Vector2(360f, 680f));
+        Image listImage = list.GetComponent<Image>();
+        listImage.color = Color.clear;
+        listImage.raycastTarget = false;
         Transform listContent = Scroll(list, out _);
         Button template = MakeButton("PageButtonTemplate", listContent, font, "Page", 26f);
-        template.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
+        template.gameObject.AddComponent<LayoutElement>().preferredHeight = 60f;
+        Image templateImage = template.GetComponent<Image>();
+        templateImage.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath + "encyclopedia_tab_normal_v1.png");
+        templateImage.type = Image.Type.Simple;
+        templateImage.color = Color.white;
 
         GameObject page = Box("Page", board.transform, Panel);
         Place(page, new Vector2(200f, -40f), new Vector2(920f, 680f));
+        Image pageImage = page.GetComponent<Image>();
+        pageImage.color = Color.clear;
+        pageImage.raycastTarget = false;
         TMP_Text title = Label("PageTitle", page.transform, font, 36f, Gold, TextAlignmentOptions.Left);
-        Place(title.gameObject, new Vector2(0f, 290f), new Vector2(840f, 56f));
+        Place(title.gameObject, new Vector2(0f, 280f), new Vector2(840f, 48f));
+        GameObject divider = Box("PageDivider", page.transform, Color.white);
+        Image dividerImage = divider.GetComponent<Image>();
+        dividerImage.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath + "encyclopedia_divider_v1.png");
+        dividerImage.raycastTarget = false;
+        Place(divider, new Vector2(0f, 248f), new Vector2(840f, 16f));
         GameObject bodyArea = new("BodyArea", typeof(RectTransform));
         bodyArea.transform.SetParent(page.transform, false);
-        Place(bodyArea, new Vector2(0f, -40f), new Vector2(860f, 560f));
+        Place(bodyArea, new Vector2(0f, -34f), new Vector2(860f, 524f));
         Transform bodyContent = Scroll(bodyArea, out ScrollRect scroll);
+        Stretch(scroll.viewport.gameObject, 10f, 40f, 4f, 9f);
+        AddScrollbar(bodyArea, scroll);
         GameObject image = Box("PageImage", bodyContent, Color.white);
         image.GetComponent<Image>().preserveAspect = true;
         image.AddComponent<LayoutElement>().preferredHeight = 260f;
@@ -104,7 +136,8 @@ public static class GameEncyclopediaUIBuilder
         GameObject viewport = new("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
         viewport.transform.SetParent(area.transform, false);
         viewport.GetComponent<Image>().color = Color.clear;
-        Stretch(viewport, 16f, 16f, 16f, 16f);
+        viewport.GetComponent<Image>().raycastTarget = true;
+        Stretch(viewport, 28f, 28f, 28f, 28f);
         GameObject content = new("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
         content.transform.SetParent(viewport.transform, false);
         var rect = (RectTransform)content.transform;
@@ -121,6 +154,28 @@ public static class GameEncyclopediaUIBuilder
         scroll.viewport = (RectTransform)viewport.transform;
         scroll.content = rect;
         return content.transform;
+    }
+
+    private static void AddScrollbar(GameObject area, ScrollRect scroll)
+    {
+        GameObject track = Box("Scrollbar", area.transform, new Color(0f, 0f, 0f, 0.6f));
+        var rect = (RectTransform)track.transform;
+        rect.anchorMin = new Vector2(1f, 0f);
+        rect.anchorMax = Vector2.one;
+        rect.pivot = new Vector2(1f, 0.5f);
+        rect.anchoredPosition = new Vector2(-10f, 0f);
+        rect.sizeDelta = new Vector2(10f, -8f);
+        GameObject handle = Box("Handle", track.transform, Gold);
+        ((RectTransform)handle.transform).sizeDelta = Vector2.zero;
+        Scrollbar bar = track.AddComponent<Scrollbar>();
+        bar.handleRect = (RectTransform)handle.transform;
+        bar.targetGraphic = handle.GetComponent<Image>();
+        bar.direction = Scrollbar.Direction.BottomToTop;
+        bar.navigation = new Navigation { mode = Navigation.Mode.None };
+        scroll.verticalScrollbar = bar;
+        scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 28f;
     }
 
     private static GameObject Box(string name, Transform parent, Color color)
@@ -148,6 +203,7 @@ public static class GameEncyclopediaUIBuilder
     {
         GameObject box = Box(name, parent, new Color(0.26f, 0.22f, 0.17f, 1f));
         Button button = box.AddComponent<Button>();
+        button.targetGraphic = box.GetComponent<Image>();
         TMP_Text text = Label("Label", box.transform, font, size, Color.white, TextAlignmentOptions.Center);
         text.text = caption;
         Stretch(text.gameObject, 8f, 8f, 4f, 4f);

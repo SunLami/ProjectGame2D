@@ -773,10 +773,11 @@ MapDuy terrain now uses the existing Ground1 sorting contract so ground skill ef
 
 ## Act II quest chain — 2026-11-30 (D-127)
 
-Quests, dialogue, Badda stock, cross-map navigation and the Game Encyclopedia base window are implemented.
+Quests, dialogue, Badda stock, cross-map navigation and the Game Encyclopedia window are implemented.
 EditMode 241 passed / 0 failed / 1 ignored; the four quests ran live with an in-memory save through real NPC dialogue
 (MapNhat and MapDuy loaded directly, not through the world gate).
-Gathering values follow D-128. Pending: final Encyclopedia art and an owner playthrough from Agnes to Badda.
+Gathering values follow D-128. Encyclopedia art is integrated in `GameEncyclopediaUI.prefab`; the Act I completion
+message uses its dedicated board and button art. Pending: owner playthrough from Agnes to Badda.
 
 ### UI resolution check — 2026-11-30
 

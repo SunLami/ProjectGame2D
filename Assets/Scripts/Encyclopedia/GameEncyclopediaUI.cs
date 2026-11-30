@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,6 +10,8 @@ public sealed class GameEncyclopediaUI : MonoBehaviour
 {
     public const string OpenOutcomeId = "encyclopedia.open";
     private const string PrefabResource = "UI/Encyclopedia/GameEncyclopediaUI";
+    private const string NormalTabResource = "UI/Encyclopedia/LightFantasy/encyclopedia_tab_normal_v1";
+    private const string SelectedTabResource = "UI/Encyclopedia/LightFantasy/encyclopedia_tab_selected_v2";
 
     [SerializeField] private GameEncyclopediaDefinition _definition;
     [SerializeField] private GameObject _window;
@@ -19,9 +22,11 @@ public sealed class GameEncyclopediaUI : MonoBehaviour
     [SerializeField] private TMP_Text _pageBody;
     [SerializeField] private Image _pageImage;
     [SerializeField] private ScrollRect _bodyScroll;
-
     private static GameEncyclopediaUI _instance;
     private GameStateManager _state;
+    private readonly List<Button> _pageButtons = new();
+    private Sprite _normalTabSprite;
+    private Sprite _selectedTabSprite;
 
     public bool IsOpen => _state != null && _state.CurrentState == GameState.GameplayMenu
         && _state.CurrentMenuPage == GameplayMenuPage.Encyclopedia;
@@ -49,8 +54,11 @@ public sealed class GameEncyclopediaUI : MonoBehaviour
 
     private void Awake()
     {
+        _normalTabSprite = Resources.Load<Sprite>(NormalTabResource);
+        _selectedTabSprite = Resources.Load<Sprite>(SelectedTabResource);
         _closeButton.onClick.AddListener(Close);
         _pageButtonTemplate.gameObject.SetActive(false);
+        SetButtonArt(_pageButtonTemplate, _normalTabSprite);
         _window.SetActive(false);
 
         if (_definition == null)
@@ -61,6 +69,7 @@ public sealed class GameEncyclopediaUI : MonoBehaviour
             Button button = Instantiate(_pageButtonTemplate, _pageListContent);
             button.GetComponentInChildren<TMP_Text>(true).text = _definition.Pages[i].Title;
             button.onClick.AddListener(() => ShowPage(index));
+            _pageButtons.Add(button);
             button.gameObject.SetActive(true);
         }
     }
@@ -109,6 +118,20 @@ public sealed class GameEncyclopediaUI : MonoBehaviour
         _pageBody.text = page?.Body ?? string.Empty;
         _pageImage.sprite = page?.Image;
         _pageImage.gameObject.SetActive(page?.Image != null);
+        for (int i = 0; i < _pageButtons.Count; i++)
+        {
+            SetButtonArt(_pageButtons[i], i == index ? _selectedTabSprite : _normalTabSprite);
+        }
         _bodyScroll.verticalNormalizedPosition = 1f;
+    }
+
+    private static void SetButtonArt(Button button, Sprite sprite)
+    {
+        Image image = button.targetGraphic as Image ?? button.GetComponent<Image>();
+        if (image == null || sprite == null)
+            return;
+        image.sprite = sprite;
+        image.type = Image.Type.Simple;
+        image.color = Color.white;
     }
 }

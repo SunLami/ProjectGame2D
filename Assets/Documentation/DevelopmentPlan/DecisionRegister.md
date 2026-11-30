@@ -1260,7 +1260,11 @@ Four quests continue from `quest.act1.far_from_your_kind`: `quest.act2.first_ste
 - Superseded by D-129: Cenhelm no longer has a side quest or shop.
 - `DialogueChoiceDefinition` can require an accepted quest. `QuestNpcInteractionUI` creates its marker when none is
   authored. `QuestNpcRouteMarker` on MapNhat's north exit points navigation at Edyth and Badda from the village.
-- `GameEncyclopediaUI` is a base prefab awaiting owner art. The owner note text is in
+- `GameEncyclopediaUI` uses owner-approved board, tab, close, and divider sprites from
+  `Assets/Resources/UI/Encyclopedia/LightFantasy/`; Act I completion uses its dedicated popup board and button in
+  `Assets/Resources/UI/ActCompletion/`. Tabs and the OK button are drawn as Simple images (9-slice borders are taller
+  than the controls); the open page uses `encyclopedia_tab_selected_v2`, and the body has a scrollbar. The owner note
+  text remains in
   `Assets/Game/Encyclopedia/GameEncyclopedia.asset`. Its gathering values are implemented by D-128.
 
 ## D-128 — Gathering matches the Game Encyclopedia (Accepted, owner 2026-11-30)
