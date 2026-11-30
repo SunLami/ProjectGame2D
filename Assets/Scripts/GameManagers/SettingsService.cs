@@ -113,7 +113,10 @@ public sealed class SettingsService : MonoBehaviour
 
         if (fullScreen)
         {
-            Screen.SetResolution(displayWidth, displayHeight, FullScreenMode.FullScreenWindow);
+            int height = Application.platform == RuntimePlatform.OSXPlayer
+                ? HeightBelowNotch(displayWidth, displayHeight)
+                : displayHeight;
+            Screen.SetResolution(displayWidth, height, FullScreenMode.FullScreenWindow);
         }
         else if (resizeWindow)
         {
@@ -126,6 +129,16 @@ public sealed class SettingsService : MonoBehaviour
         {
             Screen.fullScreen = false;
         }
+    }
+
+    /// <summary>MacBook displays with a notch are a 16:10 area plus a thin strip beside the notch
+    /// (for example 3456x2160 of 3456x2234). macOS keeps full-screen apps below that strip, so
+    /// rendering the full panel height is shrunk to fit and leaves bars on both sides.</summary>
+    internal static int HeightBelowNotch(int displayWidth, int displayHeight)
+    {
+        int usableHeight = Mathf.RoundToInt(displayWidth * 10f / 16f);
+        float strip = (float)(displayHeight - usableHeight) / Mathf.Max(1, usableHeight);
+        return strip > 0f && strip < 0.05f ? usableHeight : displayHeight;
     }
 
     private static SettingsSnapshot Load()

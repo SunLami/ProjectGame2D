@@ -91,14 +91,16 @@ public static class IntroCutsceneBuilder
         CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         Sprite sprite = LoadUiSprite(DialogueButtonPath);
         TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/DigitalDisco SDF v3.asset");
         Button button = CreateButton("TimelineSkipSceneButton", canvasObject.transform, "SKIP SCENE",
-            sprite, font, new Vector2(760f, -445f));
-        button.GetComponent<RectTransform>().sizeDelta = new Vector2(300f, 120f);
+            sprite, font, Vector2.zero);
+        RectTransform buttonRect = button.GetComponent<RectTransform>();
+        buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(1f, 0f);
+        buttonRect.anchoredPosition = new Vector2(-200f, 95f);
+        buttonRect.sizeDelta = new Vector2(300f, 120f);
         TMP_Text label = button.GetComponentInChildren<TMP_Text>();
         label.fontSizeMin = 18f;
         label.fontSizeMax = 28f;
@@ -206,8 +208,7 @@ public static class IntroCutsceneBuilder
         CanvasScaler scaler = root.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         // The controller stays active while this child is hidden between runs, so Start can
         // still wait for GameBootstrap and begin the cinematic.

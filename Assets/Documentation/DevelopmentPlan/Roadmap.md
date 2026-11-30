@@ -770,3 +770,17 @@ MapDuy terrain now uses the existing Ground1 sorting contract so ground skill ef
   `NewGame_SaveAndReturn_ContinueRestoresProductionSlot` never completed; cover that flow manually.
 - Open before release: Dev Panel is enabled (`Assets/Settings/Debug/DevModeSettings.asset`); analytics
   has no consent UI, so it sends nothing in Player builds (`_requireExplicitConsent: 1`).
+
+## Act II quest chain — 2026-11-30 (D-127)
+
+Quests, dialogue, Badda stock, cross-map navigation and the Game Encyclopedia base window are implemented.
+EditMode 241 passed / 0 failed / 1 ignored; the four quests ran live with an in-memory save through real NPC dialogue
+(MapNhat and MapDuy loaded directly, not through the world gate).
+Gathering values follow D-128. Pending: final Encyclopedia art and an owner playthrough from Agnes to Badda.
+
+### UI resolution check — 2026-11-30
+
+HUD and 14 gameplay windows, plus Main Menu landing, Settings and New Game, were opened live at 1280x720, 1920x1080,
+1920x1200 and 2560x1080: nothing left the screen. Quest Log detail text now auto-sizes inside a narrower frame because
+long TURN IN lines were cut. Not covered: boss arenas, fishing, death popup, teleport picker, intro and save-slot popups.
+The Pause `DirtyIndicator` sits below its panel at every resolution and was left unchanged.

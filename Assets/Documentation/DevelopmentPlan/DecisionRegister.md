@@ -1240,3 +1240,41 @@ saved by an earlier run can no longer letterbox the game. Switching to windowed 
 display. `SettingsService` owns this; no setting key or save data changes. The app is named Orynthals with
 `Assets/Icons/GameIcon.png`; the product-name change moves `persistentDataPath`, so older `ProjectGame2D` saves are
 not read by the new build. UI on 16:10 and ultrawide displays still needs a manual check.
+
+Owner follow-up 2026-11-30: on macOS the notch strip is excluded (3456x2160 of 3456x2234), because rendering the full
+panel left bars on both sides. Windows keeps the native resolution, which is 1920x1080 on a Full HD display. The cutscene
+Skip Scene button is anchored to the corner, and intro videos fill the screen without stretching.
+
+## D-127 — Act II "Heorte Quest Flow II" (Accepted, owner 2026-11-30)
+
+Four quests continue from `quest.act1.far_from_your_kind`: `quest.act2.first_steps` (Cenhelm),
+`quest.act2.steel_supplies` (Wigheard), `quest.act2.bitter_sweet` (Edyth, 5 Small Health Potions) and
+`quest.act2.for_what_remains` (Badda, buy 10 Leather). New quest IDs only; the save version stays 18.
+
+- Owner choices: the Game Encyclopedia is a note opened by a dialogue choice at Wigheard once Quest 1-2 is accepted; reading it completes that quest. Agnes requires
+  a separate hand-in conversation before Act II starts. Edyth's and
+  Badda's stations stay open as before, so "unlocked" is narrative. Badda supplies 240 G on accept (10 x 24 G maximum
+  quote); that quest cannot be abandoned, so the gold is granted once.
+- Stiflungen Woods is not gated: Edyth and Badda live there, so it must be reachable before Quest 1-4.
+- Badda also buys and sells Leather and Meat at their existing ItemSO prices. Slime and Bone Ash stay.
+- Superseded by D-129: Cenhelm no longer has a side quest or shop.
+- `DialogueChoiceDefinition` can require an accepted quest. `QuestNpcInteractionUI` creates its marker when none is
+  authored. `QuestNpcRouteMarker` on MapNhat's north exit points navigation at Edyth and Badda from the village.
+- `GameEncyclopediaUI` is a base prefab awaiting owner art. The owner note text is in
+  `Assets/Game/Encyclopedia/GameEncyclopedia.asset`. Its gathering values are implemented by D-128.
+
+## D-128 — Gathering matches the Game Encyclopedia (Accepted, owner 2026-11-30)
+
+`ResourceNodeDefinition` gains `_experienceReward`. Ore and trees award 10 EXP per harvested node, ore has a 5% roll for
+1–2 gems, and trees drop 2–3 Wood Log, superseding the exact three. "Per conduction" is read as per fully harvested node,
+not per hit. No save change. Values: [Resource Content](ResourceContent.md).
+
+## D-129 — Cenhelm side content removed, chapter ending added (Accepted, owner 2026-11-30)
+
+- Removed `quest.side.potion_supply.001`, its two dialogues and `shop.town.general` (Cenhelm's General Store). Saves that
+  hold the quest drop it on restore with the existing unknown-quest warning; items and gold are kept. Small Health Potion
+  stays on sale at Edyth. `item.material.wood` has no remaining shop or quest source.
+- `quest.act2.road_ahead` (1-5): Badda sends the player to Wigheard, who sends them to explore Stiflungen Woods.
+- `QuestDefinition.CompletionMessage` shows a centred popup after live completion; the last quest uses
+  "Act I Completed!!!". Restoring a save never repeats it.
+- MapDuy gains `QuestDirectionIndicator`, its overlay, and a `QuestNpcRouteMarker` on the south exit for village NPCs.

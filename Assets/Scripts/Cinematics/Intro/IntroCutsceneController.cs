@@ -409,6 +409,14 @@ public sealed class IntroCutsceneController : MonoBehaviour
         _videoPlayer.renderMode = VideoRenderMode.RenderTexture;
         _videoPlayer.targetTexture = _renderTexture;
         if (_videoSurface != null)
+        {
             _videoSurface.texture = _renderTexture;
+            // Fill the screen without stretching: 16:9 clips are cropped on 16:10 displays.
+            AspectRatioFitter fitter = _videoSurface.GetComponent<AspectRatioFitter>();
+            if (fitter == null)
+                fitter = _videoSurface.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = (float)_renderResolution.x / _renderResolution.y;
+        }
     }
 }

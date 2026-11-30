@@ -18,8 +18,7 @@ MonoBehaviour:
   - _nodeId: greeting
     _speakerName: Wigheard
     _portrait: {fileID: 0}
-    _text: Ah, a new face around the training grounds. I don't believe we've been
-      introduced, traveler.
+    _text: Welcome back to the training grounds, traveler.
     _nextNodeId: hub
     _outcomeId: 
     _choices: []
@@ -36,6 +35,9 @@ MonoBehaviour:
       _nextNodeId: about_grounds
     - _text: I'm ready to start training.
       _nextNodeId: offer
+    - _text: Show me the Game Encyclopedia.
+      _nextNodeId: encyclopedia
+      _requiredAcceptedQuestId: quest.act2.steel_supplies
   - _nodeId: about_trainer
     _speakerName: Wigheard
     _portrait: {fileID: 0}
@@ -60,4 +62,11 @@ MonoBehaviour:
       yourself. Let's see if you're worth the steel.
     _nextNodeId: 
     _outcomeId: trainer.greeting.offered
+    _choices: []
+  - _nodeId: encyclopedia
+    _speakerName: Wigheard
+    _portrait: {fileID: 0}
+    _text: Read carefully. These notes were not cheaply gathered.
+    _nextNodeId: 
+    _outcomeId: encyclopedia.open
     _choices: []

@@ -160,9 +160,13 @@ public sealed class ResourceNodeInteractable : MonoBehaviour, IPersistentWorldOb
             yield break;
         }
 
+        // Quest counts cover the node's own resource (its first loot entry), never bonus gems.
         int gatheredQuantity = 0;
         foreach (InventoryItemGrant grant in grants)
-            gatheredQuantity += grant.Quantity;
+            if (grant.Item == grants[0].Item)
+                gatheredQuantity += grant.Quantity;
+        if (_definition != null)
+            PlayerStat.Instance?.AddExperience(_definition.ExperienceReward);
         QuestDomainEvents.RaiseResourceGathered(ResourceId, Mathf.Max(1, gatheredQuantity), _areaId);
 
         _nextRespawnUtcTicks = DateTime.UtcNow.Ticks + TimeSpan.FromSeconds(RespawnSeconds).Ticks;

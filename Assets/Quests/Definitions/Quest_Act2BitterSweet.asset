@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a7a75faac2e50c44ac9f79fb2dfa85e, type: 3}
+  m_Name: Quest_Act2BitterSweet
+  m_EditorClassIdentifier: ProjectGame2D.Runtime::QuestDefinition
+  _questId: quest.act2.bitter_sweet
+  _displayName: "1-3: Bitter, Sweet, and Familiar"
+  _prerequisiteQuestIds:
+  - quest.act2.steel_supplies
+  _objectives:
+  - _type: 0
+    _targetId: npc.herbalist
+    _targetAreaId: 
+    _targetCount: 1
+    _obtainMode: 0
+    _description: "Meet Edyth and re-supply potions."
+  _rewards:
+    _items: 
+    - _itemId: item.consumable.small_health_potion
+      _quantity: 5
+    _gold: 0
+    _experience: 0
+  _isTutorialQuest: 0
+  _isMainQuest: 0
+  _isDailyQuest: 0
+  _isDebugQuest: 0
+  _giverNpcId: npc.herbalist
+  _preventAbandon: 0
+  _turnInNpcId: npc.herbalist
+  _autoTurnIn: 1
+  _showOfferTutorial: 1
+  _offerDirections: "Take the north road to Stiflungen Woods and meet Edyth."
+  _turnInDirections: "Make room in your bag, then speak to Edyth again."

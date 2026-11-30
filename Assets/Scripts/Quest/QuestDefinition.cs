@@ -18,6 +18,8 @@ public sealed class QuestDefinition : ScriptableObject
     [SerializeField] private QuestRewardDefinition _acceptanceSupplies;
     [SerializeField] private bool _showOfferTutorial;
     [SerializeField] private string _autoStartQuestId;
+    [Tooltip("Optional: shown in a centred popup once this quest is completed (e.g. the end of an act).")]
+    [SerializeField] private string _completionMessage;
     [SerializeField] private bool _isTutorialQuest;
     [SerializeField] private bool _isMainQuest;
     [Tooltip("Presentation category used to place Daily Quests after Main and Side Quests. Daily reset/generation is owned by a future system.")]
@@ -56,6 +58,7 @@ public sealed class QuestDefinition : ScriptableObject
     public QuestRewardDefinition AcceptanceSupplies => _acceptanceSupplies;
     public bool ShowOfferTutorial => _showOfferTutorial;
     public string AutoStartQuestId => _autoStartQuestId;
+    public string CompletionMessage => _completionMessage;
     public bool IsTutorialQuest => _isTutorialQuest;
     public bool IsMainQuest => _isMainQuest;
     public bool IsDailyQuest => _isDailyQuest;

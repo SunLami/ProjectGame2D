@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 14c148da086a4444f9dc223cd131312a, type: 3}
-  m_Name: SidePotionSupplyTurnIn
+  m_Name: Act2BitterSweetTurnIn
   m_EditorClassIdentifier: ProjectGame2D.Runtime::DialogueDefinition
-  _dialogueId: dialogue.side.potion_supply.turn_in
-  _initialNodeId: greeting
+  _dialogueId: dialogue.act2.bitter_sweet.turn_in
+  _initialNodeId: line_1
   _nodes:
-  - _nodeId: greeting
-    _speakerName: 'Cenhelm'
+  - _nodeId: line_1
+    _speakerName: Edyth
     _portrait: {fileID: 0}
-    _text: 'A Small Health Potion -- good. Keep it close; the forest is less kind than this village. Here, a little something for your trouble.'
-    _nextNodeId:
-    _outcomeId: chat
+    _text: "Your bag was full before. Here are the potions I promised you."
+    _nextNodeId: 
+    _outcomeId: visit
     _choices: []
