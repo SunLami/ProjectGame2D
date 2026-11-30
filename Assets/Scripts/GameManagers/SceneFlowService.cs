@@ -268,6 +268,11 @@ public sealed class SceneFlowService : MonoBehaviour
         // last scene loaded.
         foreach (Scene scene in outgoingContentScenes)
         {
+            // A previous transition may still be unloading (or have unloaded) this scene. Unloading
+            // it again throws, which would leave the old map loaded behind an opaque overlay.
+            if (!scene.IsValid() || !scene.isLoaded)
+                continue;
+
             AsyncOperation unload = SceneManager.UnloadSceneAsync(scene);
             if (unload != null)
                 yield return unload;

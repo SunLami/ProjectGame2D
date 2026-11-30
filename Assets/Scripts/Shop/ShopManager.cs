@@ -336,7 +336,8 @@ public sealed class ShopManager : MonoBehaviour
 
         totalValue = unitPrice * quantity;
         InventoryManager.Instance.RemoveItem(item, quantity);
-        InventoryManager.Instance.AddGold(totalValue);
+        InventoryManager.Instance.AddGold(totalValue, "shop_sell");
+        EconomyDomainEvents.RaiseItemSold(itemId, quantity, totalValue, shopId);
         result = ShopTransactionResult.Success;
         SoundFXManager.PlaySfx(SfxIds.ShopSell);
         return true;

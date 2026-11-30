@@ -7,7 +7,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>Adds / updates one SceneAmbience object (ambience bed + fallback footstep surface) per gameplay scene.
-/// Idempotent: re-running only refreshes the settings of the existing object.</summary>
+/// Idempotent: re-running only refreshes the settings of the existing object. Every scene with a Player gets a
+/// footstep surface (D-124); an existing profile keeps its tuned levels and only gains a surface when it has none.</summary>
 public static class SceneAmbienceInstaller
 {
     private readonly struct Plan
@@ -24,9 +25,9 @@ public static class SceneAmbienceInstaller
     private static readonly Plan[] Plans =
     {
         new Plan("Assets/Scenes/MainMenu.unity", SfxIds.AmbCampfire, 0.7f, SfxIds.AmbNight, 0.4f, ""),
-        new Plan("Assets/Scenes/DemoScene.unity", SfxIds.AmbForest, 0.6f, SfxIds.AmbWind, 0.25f, ""),
-        new Plan("Assets/Scenes/MapNhat.unity", SfxIds.AmbVillage, 0.6f, SfxIds.AmbForest, 0.3f, ""),
-        new Plan("Assets/Scenes/MapDuy.unity", SfxIds.AmbForest, 0.6f, SfxIds.AmbWind, 0.25f, ""),
+        new Plan("Assets/Scenes/DemoScene.unity", SfxIds.AmbForest, 0.6f, SfxIds.AmbWind, 0.25f, SfxIds.StepGrass),
+        new Plan("Assets/Scenes/MapNhat.unity", SfxIds.AmbVillage, 0.48f, SfxIds.AmbForest, 0.22f, SfxIds.StepGrass),
+        new Plan("Assets/Scenes/MapDuy.unity", SfxIds.AmbForest, 0.6f, SfxIds.AmbWind, 0.25f, SfxIds.StepGrass),
         new Plan("Assets/Scenes/BossArena_Earth.unity", SfxIds.AmbCave, 0.7f, SfxIds.AmbWind, 0.2f, SfxIds.StepStone),
         new Plan("Assets/Scenes/BossArena_Water.unity", SfxIds.AmbBeach, 0.7f, SfxIds.AmbWind, 0.2f, SfxIds.StepSand),
         new Plan("Assets/Scenes/BossArena_Wind.unity", SfxIds.AmbWind, 0.75f, "", 0f, SfxIds.StepStone),
@@ -48,6 +49,15 @@ public static class SceneAmbienceInstaller
                 profile.secondBedLevel = plan.SecondLevel;
                 profile.fallbackFootstepId = plan.Footstep;
                 EditorUtility.SetDirty(profile);
+            }
+            else
+            {
+                SfxSceneProfile profile = SfxDatabaseTools.AllScenes().First(p => p.sceneName == sceneName);
+                if (string.IsNullOrEmpty(profile.fallbackFootstepId) && !string.IsNullOrEmpty(plan.Footstep))
+                {
+                    profile.fallbackFootstepId = plan.Footstep;
+                    EditorUtility.SetDirty(profile);
+                }
             }
 
             Scene scene = EditorSceneManager.OpenScene(plan.Scene, OpenSceneMode.Single);

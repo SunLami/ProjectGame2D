@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using UnityEngine;
 
 [assembly: InternalsVisibleTo("ProjectGame2D.Tests.PlayMode")]
+[assembly: InternalsVisibleTo("ProjectGame2D.Tests.EditMode")]
 
 /// <summary>
 /// Owns the Loading -> Playing readiness barrier for a gameplay scene. Placed on the

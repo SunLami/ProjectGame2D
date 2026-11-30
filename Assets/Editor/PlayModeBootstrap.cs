@@ -25,6 +25,14 @@ internal static class PlayModeBootstrap
             return;
 
         string activeScenePath = EditorSceneManager.GetActiveScene().path;
+        // PlayMode tests start from the Test Runner's own temporary scene and build their own
+        // fixtures. Forcing Bootstrap there makes its live singletons destroy those fixtures.
+        if (activeScenePath.StartsWith("Assets/InitTestScene"))
+        {
+            EditorSceneManager.playModeStartScene = null;
+            return;
+        }
+
         if (string.IsNullOrEmpty(activeScenePath) || activeScenePath == BootstrapScenePath)
             SessionState.EraseString(LastEditedScenePrefKey);
         else

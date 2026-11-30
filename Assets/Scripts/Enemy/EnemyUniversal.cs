@@ -960,7 +960,7 @@ public sealed class EnemyUniversal : MonoBehaviour, IDamageable, ISlowable, IPul
         if (_experienceReward > 0)
             PlayerStat.Instance?.AddExperience(_experienceReward);
         if (_goldReward > 0)
-            InventoryManager.Instance?.AddGold(_goldReward);
+            InventoryManager.Instance?.AddGold(_goldReward, "enemy_kill");
     }
 
     /// <summary>Steers toward <paramref name="target"/> around obstacles (D-109). Returns false when

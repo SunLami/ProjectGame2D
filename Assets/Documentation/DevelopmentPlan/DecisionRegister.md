@@ -147,7 +147,7 @@ tiếp tục thiết kế; phải đổi thành `Accepted` trước phase implem
 | D-014 | Obtain objective semantics | **Accepted — 2026-08-22** | `ObtainObjectiveMode` field trên từng `QuestObjectiveDefinition`: `CountAcquired` (counter cộng dồn, không giảm khi dùng) hoặc `RequirePossession` (kiểm tra sở hữu hiện tại >= targetCount, không phải counter). Không có rule ngầm định toàn cục. | Phase 6 |
 | D-015 | Resource respawn clock | **Accepted — 2026-08-23** | `nextRespawnUtcTicks` lưu `DateTime.UtcNow.Ticks` tuyệt đối tại thời điểm harvest + respawn duration; `IsAvailable` so sánh trực tiếp với `DateTime.UtcNow.Ticks` hiện tại, không polling. Elapsed thời gian thật (kể cả lúc app đóng) tự nhiên được tính vì dùng UTC tuyệt đối, không phải in-game playtime tích lũy; chưa có catch-up/rate-limit/batch simulation đặc biệt cho khoảng offline dài. | Phase 8 |
 | D-016 | Save format | Proposed | JSON versioned + backup; cân nhắc compression/encryption sau | Phase 2 |
-| D-017 | Return Main Menu dirty state | **Accepted — 2026-08-23** | Cập nhật theo yêu cầu chủ dự án: Back to Menu luôn hỏi Save and Return / Return Without Saving / Cancel khi đang chơi trong một ô lưu, kể cả phiên đang sạch. Save and Return chỉ thoát sau khi ghi thành công. Phiên Development không có ô lưu nên về menu trực tiếp. Quit Desktop vẫn hỏi khi có thay đổi chưa lưu. | Phase 9 |
+| D-017 | Return Main Menu dirty state | **Accepted — 2026-08-23** | Cập nhật theo yêu cầu chủ dự án: Back to Menu luôn hỏi Save and Return / Return Without Saving / Cancel khi đang chơi trong một ô lưu, kể cả phiên đang sạch. Save and Return chỉ thoát sau khi ghi thành công. Phiên Development không có ô lưu nên về menu trực tiếp. Quit Desktop vẫn hỏi khi có thay đổi chưa lưu. **Revision 2026-11-29 (owner request):** Back to Menu và Exit (Quit Desktop) trong PauseMenu đều luôn hỏi khi đang chơi trong một ô lưu (kể cả phiên sạch); Save and Return / Save and Quit mở Save Slot picker để người chơi chọn slot (Empty ghi ngay, slot có dữ liệu cần Confirm Overwrite), chỉ về menu/thoát sau khi ghi slot đã chọn thành công; Back/Cancel ở picker hoặc save lỗi ở lại Pause. Phiên Development thoát trực tiếp. API: `BeginSaveToSlotBeforeReturn/Quit`, `CancelPendingExitAfterSave`. | Phase 9 |
 | D-024 | Dirty-session event contract | **Accepted — 2026-08-23** | `SessionDirtyTracker` (scene service) đánh dấu dirty qua: `InventoryManager.OnInventoryChanged`, `EquipmentManager.OnEquipmentChanged`, `PlayerStat.OnLevelUp`/`OnExperienceChanged`, `TutorialManager.OnStepChanged`/`OnTutorialCompleted`, `QuestManager.QuestAccepted`/`QuestProgressChanged`/`QuestCompleted`/`MainQuestUnlocked`, `WorldDomainEvents.WorldObjectChanged` (mới). Player position/di chuyển đơn thuần **không** làm dirty. `GameSessionManager.MarkDirty()` tự no-op khi `IsRestoring == true` nên toàn bộ restore path (kể cả seed New Game) không bao giờ dirty giả. | Phase 9 |
 | D-018 | Settings ownership | Accepted kiến trúc | Shared SettingsService, hai navigation UI riêng | Phase 1 |
 | D-019 | Production world scene topology | **Accepted — 2026-09-07** | `MapNhat` là world scene production chính thức đầu tiên (nhiều scene, không phải một scene duy nhất dùng chung với DemoScene). `DemoScene` tiếp tục là integration playground, không đổi vai trò. Save tiếp tục dùng stable `areaId`/spawn ID, không hard-code tên scene vào domain save. | Trước production world |
@@ -1155,3 +1155,80 @@ D-106 follow-up: align the Water Arena tide overlay to the walkable beach width 
 The owner named the Earth, Water and Wind bosses Runic Golem, Wryshell Warden and Galewing Sentinent. These are display names for the existing boss IDs and arena routes.
 
 Display names approved by the owner: Heorte Village (MapNhat), Stiflungen Woods (MapDuy), The Cradle of Stone (Earth), The Drowned Expanse (Water), and The Tempest Spire (Wind). The protagonist is Frawand. Edyth is the Herbalist and Badda is the Knacker. Scene names and NPC IDs remain stable.
+
+## D-124 — Footsteps and scene SFX wiring are identical in every playable map (Accepted, owner request 2026-11-29)
+
+Owner report: MapDuy had no player footsteps while MapNhat did. Root cause (text audit of the scenes + profiles):
+
+- Footsteps play from `PlayerAnimationEvent.PlayFootSteps` → `SoundFXManager.PlayFootSteps`: tile clip from
+  `MapManager` → else the scene's `FallbackFootstepId` (from `SfxSceneProfile.fallbackFootstepId` via `SceneAmbience`)
+  → else **silent**. `RockTileData` (the only `TileDataSO`) references 1089 tile assets that no longer exist, so no map
+  ever gets a tile clip; footsteps come only from the profile fallback.
+- MapNhat worked only because its profile was hand-edited on 2026-11-27 (`fallbackFootstepId: sfx.step.grass`) and
+  `SoundFXManager` applied the walk/run gain only when `scene.name == "MapNhat"`. `SceneAmbienceInstaller` still
+  planned an empty surface for MapNhat/MapDuy/DemoScene, so MapDuy (no `MapManager`, empty fallback) was silent.
+  Boss arenas had stone/sand but at gain 1.0 instead of MapNhat's 0.62/0.82.
+- Latent second bug: `SceneAmbience` restored "the id it replaced" on disable. Scene travel loads the incoming scene
+  before unloading the outgoing one, so MapNhat → MapDuy (both grass) reset the surface to MapNhat's predecessor (empty).
+
+Decision:
+- Every playable map uses the same pipeline: `SoundFXManager` + `SoundFXLibrary` only from Bootstrap, one
+  `SceneAmbience`, one `SfxSceneProfile` with a non-empty `fallbackFootstepId` (surface per map: MapNhat/MapDuy/DemoScene
+  grass, Earth/Wind stone, Water sand — arena surfaces unchanged from D-103/D-122). No scene-name checks in audio code.
+- Walk/run gain 0.62/0.82 (`SoundFXManager.WalkFootstepGain/RunFootstepGain`) in every map.
+- An empty surface now means `SoundFXManager.DefaultFootstepId` (`sfx.step.grass`), never silence.
+- `SceneAmbience` keeps a stack of enabled ambiences; the most recently enabled one owns the footstep surface and the
+  scene mix (`SfxSceneMix.Current`).
+- `SceneAmbienceInstaller` plans carry the surface for every map and fill an empty surface on existing profiles
+  (tuned levels are kept).
+- Guards: EditMode `SceneSfxWiringTests` (every enabled build scene with a Player except `IntroCutscene` must satisfy the
+  above, footstep id must have clips; asserts MapNhat, MapDuy and every `SceneTravel.IsBossArena` scene are covered);
+  PlayMode `SceneFootstepPlayModeTests` (default surface plays, same-surface and arena hand-over keep the incoming
+  surface).
+- Not changed: tile-based footstep data (`MapManager`/`TileDataSO`) stays as an optional per-tile override; repairing
+  `RockTileData` is a separate content task. UI SFX were already shared (gameplay UI lives in Bootstrap).
+
+## D-125 — Analytics: Firebase/GA4 via Measurement Protocol on PC/macOS (Accepted, owner 2026-11-29)
+
+Context: the game ships mainly on Windows/macOS. The Firebase Unity SDK only sends Analytics/Crashlytics from
+Android/iOS builds (desktop is a development-only preview), so installing the SDK would produce no data on PC. The owner
+was offered Unity Gaming Services Analytics as the better desktop fit and chose to stay on Firebase.
+
+Decision:
+- Provider: the Google Analytics 4 property linked to the project's Firebase project, fed from the game through the
+  **GA4 Measurement Protocol** (HTTPS) from a *Web* data stream (`measurement_id` + `api_secret`). No Firebase SDK package.
+- Architecture: gameplay never calls analytics. `AnalyticsManager` (application scope, self-bootstrapped like
+  `SettingsService`) owns one `IAnalyticsService` and `AnalyticsEventBridge`, which listens to existing domain events and
+  rebinds to session-scoped managers on scene load. Providers: `FirebaseGa4AnalyticsService` (builds),
+  `DebugLogAnalyticsService` (Editor by default), `NullAnalyticsService` (no consent / not configured / tests). A future
+  mobile build adds a Firebase SDK service without touching gameplay.
+- Data-driven: event and parameter names live only in `AnalyticsEventIds`; `AnalyticsEventValidator` enforces GA4
+  naming limits and reserved names, and an EditMode test validates the whole catalog.
+- Offline-safe: events are queued to `persistentDataPath/analytics_queue.json` (max 1000, events older than 72 h are
+  dropped) and sent in batches of ≤25. Analytics failures never affect gameplay, save or progression.
+- Privacy: anonymous random `client_id` in PlayerPrefs, no player name or personal data. Consent is stored in
+  PlayerPrefs (`Analytics_Consent`); with `requireExplicitConsent` nothing is sent or queued until the player grants it.
+  `SetConsent(false)` stops collection and clears the queue.
+- Restore-time domain events (`GameSessionManager.IsRestoring`) and debug quests are never tracked.
+- Accepted trade-offs: no Crashlytics on desktop (crash reporting = separate later decision, Sentry recommended); the
+  `api_secret` ships inside the build, so data can be spoofed (acceptable for an offline game, filter anomalies);
+  reports are read in Google Analytics 4, not the app-style Firebase Analytics dashboard.
+- Open before release: consent popup on first launch + Settings toggle (UI), credentials filled in
+  `Resources/Analytics/AnalyticsSettings.asset`, gameplay event wave 2 (boss, economy, fishing/farming, skill, save).
+
+**Revision v2 (owner 2026-11-30):** wave 1 was judged too thin for UA/Marketing. Tracking plan v2 replaces it:
+- GA4 recommended names where they exist (`tutorial_begin/complete`, `level_up`, `level_start/level_end` for boss
+  fights, `earn/spend_virtual_currency`); `game_launch` → `session_begin`, `tutorial_step_begin` → `tutorial_step`.
+- `AnalyticsContext` appends `player_level`, `total_play_minutes`, `session_count`, `days_since_install`,
+  `scene_name`, `area_id`, `main_quest_stage`, `build_version`, `store` to every event.
+- Device-level cohort state (`AnalyticsDeviceState`, PlayerPrefs; in-memory in Editor log-only mode): install date/ISO
+  week, session count and gap, first-touch `utm_source`/`utm_campaign` from the command line, one-shot milestones and
+  feature first use, boss attempts and distinct defeats. Store = `steam` when Steam launched the game, else
+  `AnalyticsSettings.storeChannel`.
+- New domain events (no analytics calls in gameplay code): `EconomyDomainEvents` (gold earned/spent with source/sink,
+  item sold), `BossDomainEvents` (encounter started/won), `PlayerStat.Died`, `SkillProgressionState.Learned/SkillEquipped`,
+  `TutorialManager.CurrentStepIndex`; `InventoryManager.AddGold/SpendGold` take an optional source/sink id.
+- Attribution on PC: store-page campaigns are measured in Steamworks UTM Analytics; the game only reports quality by
+  cohort/source/store.
+
+Details and the full event table: [Analytics Tracking](AnalyticsTracking.md).

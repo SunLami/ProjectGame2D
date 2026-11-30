@@ -27,11 +27,12 @@ public sealed class SheetContentEditModeTests
     [TestCase("large_health",ConsumableEffectType.HealPercent,.35f)]
     [TestCase("small_mana",ConsumableEffectType.RestoreManaPercent,.15f)]
     [TestCase("large_mana",ConsumableEffectType.RestoreManaPercent,.35f)]
-    public void PotionDefinitionsUsePercentagesWithoutInventingPrices(string key,ConsumableEffectType effect,float amount)
+    public void PotionDefinitionsUsePercentagesAndHerbalistPrices(string key,ConsumableEffectType effect,float amount)
     {
         var item=Item("item.consumable."+key+"_potion");
         Assert.AreEqual(effect,item.consumableEffect);Assert.AreEqual(amount,item.effectAmount);
-        Assert.AreEqual(0,item.MaxBuyPrice);Assert.AreEqual(0,item.MaxSellPrice);
+        // DecisionRegister: the MapDuy Herbalist trades all four potions, so they carry real prices.
+        Assert.Greater(item.MaxBuyPrice,0);Assert.Greater(item.MaxSellPrice,0);Assert.Less(item.MaxSellPrice,item.MaxBuyPrice);
         Assert.IsTrue(item.usedItems);Assert.AreEqual(QuickBarUseMode.Active,item.quickBarUseMode);
     }
     [Test]
@@ -61,7 +62,8 @@ public sealed class SheetContentEditModeTests
         }
         var ash=AssetDatabase.LoadAssetAtPath<RecipeDefinition>("Assets/Crafting/Recipes/SheetContent/Recipe_BoneAsh.asset");
         Assert.AreEqual(3,ash.OutputQuantity);Assert.AreEqual("item.material.bone",ash.Ingredients[0].ItemId);
-        Assert.IsEmpty(ash.NpcId);Assert.IsEmpty(ash.RequiredStationTag);
+        // Knacker in MapDuy owns the Bone Ash recipe (DecisionRegister, MapDuy Knacker).
+        Assert.AreEqual("npc.knacker",ash.NpcId);Assert.AreEqual("station.knacker",ash.RequiredStationTag);
     }
     [Test]
     public void MaterialAndConsumableRecipesHaveVisibleCategories()
@@ -105,6 +107,8 @@ public sealed class SheetContentEditModeTests
         }
         var shop=AssetDatabase.LoadAssetAtPath<ShopDefinition>("Assets/Shops/Definitions/Shop_TraderBread.asset");
         Assert.IsTrue(shop.BuyItems.Any(i=>i.itemId=="item.material.fish_fillet"));
-        Assert.IsTrue(Item("item.material.fish_fillet").commerceConfigurationPending);
+        // Fish Fillet is now priced (DecisionRegister, "Remaining NPC shop prices").
+        Assert.IsFalse(Item("item.material.fish_fillet").commerceConfigurationPending);
+        Assert.Greater(Item("item.material.fish_fillet").MaxBuyPrice,0);
     }
 }

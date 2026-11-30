@@ -68,7 +68,9 @@ Các class này không nên phụ thuộc MonoBehaviour để chạy test nhanh.
 | Unsupported future version | Không load/overwrite âm thầm |
 | Disk write failure | Save cũ còn nguyên |
 | Double-click Save/Load | Chỉ một operation |
-| Back to Menu ở slot sạch hoặc dirty | Hiện xác nhận. Cancel ở lại. Save and Return chỉ thoát sau khi ghi thành công. |
+| Back to Menu ở slot sạch hoặc dirty | Hiện xác nhận. Cancel ở lại. Save and Return mở Save Slot picker; chỉ thoát sau khi ghi slot đã chọn thành công; Back ở picker ở lại Pause. |
+| Exit (Quit Desktop) ở slot sạch hoặc dirty | Hiện xác nhận. Save and Quit mở Save Slot picker; chỉ thoát sau khi ghi slot đã chọn thành công; save lỗi/Back không thoát. Development session thoát trực tiếp. |
+| Analytics (D-125) | Event/param trong `AnalyticsEventIds` hợp lệ với GA4; offline không mất event (queue, ≤72 h); chưa consent thì không gửi/lưu; restore và quest debug không bị track; lỗi analytics không ảnh hưởng gameplay; mọi event mang đủ context (§3 AnalyticsTracking.md) và không vượt 25 param; event lớn nhất được test với context đầy đủ. `AnalyticsCoreTests`, `AnalyticsV2EditModeTests`, `AnalyticsEventBridgePlayModeTests`. |
 | Quit trong lúc Saving | Policy ngăn corruption |
 
 ## Gameplay persistence matrix

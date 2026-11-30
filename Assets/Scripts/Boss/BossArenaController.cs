@@ -291,10 +291,12 @@ public sealed class BossArenaController : MonoBehaviour
         _boss.Died += OnBossDied;
         _boss.BeginEncounter();
         State = ArenaState.BossFight;
+        BossDomainEvents.RaiseEncounterStarted(_definition != null ? _definition.bossId : null);
     }
 
     private void OnBossDied()
     {
+        BossDomainEvents.RaiseEncounterWon(_definition != null ? _definition.bossId : null);
         _boss = null;
         StartCoroutine(ResetRoutine());
     }

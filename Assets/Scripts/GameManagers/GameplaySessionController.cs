@@ -22,6 +22,7 @@ public sealed class GameplaySessionController : MonoBehaviour
 
     private IApplicationQuitter _quitter;
     private int? _pendingSaveSlotId;
+    private GameplaySessionConfirmationKind? _pendingExitAfterSave;
 
     /// <summary>Fired after RefreshSlots() or a successful Save/Load so UI can rebuild its slot list.</summary>
     public event Action<SaveSlotInfo[]> OnSaveSlotListChanged;
@@ -34,7 +35,7 @@ public sealed class GameplaySessionController : MonoBehaviour
     /// could not complete. Never fired for a Cancel -- Cancel is not a failure.</summary>
     public event Action<GameplaySessionOperationResult, string> OnOperationFailed;
 
-    /// <summary>Fired instead of acting immediately when returning from a save-backed session or quitting with unsaved changes. UI must present Save-and-X / X-Without-Saving / Cancel and call the matching
+    /// <summary>Fired instead of acting immediately when returning or quitting from a save-backed session. UI must present Save-and-X / X-Without-Saving / Cancel and call the matching
     /// Confirm*/Cancel* method -- this event itself changes no GameState (pure UI navigation).</summary>
     public event Action<GameplaySessionConfirmationKind> OnConfirmationRequired;
 
@@ -46,6 +47,10 @@ public sealed class GameplaySessionController : MonoBehaviour
 
     public int ActiveSlotId => GameSessionManager.Instance.Current.SlotId;
     public bool IsDirty => GameSessionManager.Instance.IsDirty;
+
+    /// <summary>True after BeginSaveToSlotBeforeReturn/BeginSaveToSlotBeforeQuit until the slot
+    /// save succeeds (then the exit runs), fails, or CancelPendingExitAfterSave is called.</summary>
+    public bool HasPendingExitAfterSave => _pendingExitAfterSave != null;
 
     /// <summary>True while a Save or Load transition is in flight -- UI must block double-submit
     /// (Save/Load/Return/Quit buttons) while this is true. Backed by GameStateManager, not a
@@ -213,9 +218,17 @@ public sealed class GameplaySessionController : MonoBehaviour
 
         if (success)
         {
+            // Capture before notifying: UI closes the slot picker on success, which cancels pending exits.
+            GameplaySessionConfirmationKind? exitAfterSave = _pendingExitAfterSave;
+            _pendingExitAfterSave = null;
             GameSessionManager.Instance.SetActiveSlotId(slotId);
             RefreshSlots();
             OnSaveSucceeded?.Invoke();
+
+            if (exitAfterSave == GameplaySessionConfirmationKind.ReturnToMainMenu)
+                DoReturnToMainMenu();
+            else if (exitAfterSave == GameplaySessionConfirmationKind.Quit)
+                Quitter.Quit();
         }
         else
         {
@@ -387,6 +400,39 @@ public sealed class GameplaySessionController : MonoBehaviour
     {
     }
 
+    /// <summary>Pause Menu "Save and Return": the player must pick a slot (D-017 revision
+    /// 2026-11-29). Arms a pending return that runs only after RequestSaveToSlot (or its overwrite
+    /// confirm) writes successfully; any failure or CancelPendingExitAfterSave disarms it.</summary>
+    public void BeginSaveToSlotBeforeReturn() => BeginSaveToSlotBeforeExit(GameplaySessionConfirmationKind.ReturnToMainMenu);
+
+    /// <summary>Pause Menu "Save and Quit": same contract as BeginSaveToSlotBeforeReturn.</summary>
+    public void BeginSaveToSlotBeforeQuit() => BeginSaveToSlotBeforeExit(GameplaySessionConfirmationKind.Quit);
+
+    /// <summary>Slot picker closed without saving: stay in Pause, nothing written.</summary>
+    public void CancelPendingExitAfterSave()
+    {
+        _pendingExitAfterSave = null;
+        _pendingSaveSlotId = null;
+    }
+
+    private void BeginSaveToSlotBeforeExit(GameplaySessionConfirmationKind kind)
+    {
+        if (IsBusy)
+        {
+            Fail(GameplaySessionOperationResult.AlreadyBusy, "A save/load operation is already in progress.");
+            return;
+        }
+
+        if (!GameSessionManager.Instance.HasActiveSession)
+        {
+            Fail(GameplaySessionOperationResult.NoActiveSession, "There is no active game session to save.");
+            return;
+        }
+
+        _pendingSaveSlotId = null;
+        _pendingExitAfterSave = kind;
+    }
+
     private void DoReturnToMainMenu()
     {
         if (!SceneFlowService.Instance.TryReturnToMainMenu())
@@ -403,7 +449,9 @@ public sealed class GameplaySessionController : MonoBehaviour
             return;
         }
 
-        if (!GameSessionManager.Instance.IsDirty)
+        // D-017 revision 2026-11-29: like Back to Menu, always offer a save while playing in a save
+        // slot (even when clean). Development sessions have no slot/save payload and quit directly.
+        if (!GameSessionManager.Instance.HasActiveSession || !IsValidSlotId(GameSessionManager.Instance.Current.SlotId))
         {
             Quitter.Quit();
             return;
@@ -433,6 +481,9 @@ public sealed class GameplaySessionController : MonoBehaviour
     {
     }
 
-    private void Fail(GameplaySessionOperationResult result, string message) =>
+    private void Fail(GameplaySessionOperationResult result, string message)
+    {
+        _pendingExitAfterSave = null; // Never exit after a failed or rejected save.
         OnOperationFailed?.Invoke(result, message);
+    }
 }

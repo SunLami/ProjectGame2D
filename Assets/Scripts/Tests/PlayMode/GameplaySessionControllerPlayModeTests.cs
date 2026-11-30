@@ -712,16 +712,156 @@ public sealed class GameplaySessionControllerPlayModeTests
     // ---- Quit Desktop ----
 
     [Test]
-    public void RequestQuit_WhenClean_QuitsDirectly()
+    public void RequestQuit_WhenClean_StillOffersSaveBeforeQuitting()
     {
         BeginPausedSession(1, MakeActiveSave());
         var (playerRoot, stat, transform) = BuildPlayerFixture();
         var quitter = new FakeApplicationQuitter();
         GameplaySessionController controller = BuildController(stat, transform, quitter, out GameObject controllerObject);
 
+        GameplaySessionConfirmationKind? kind = null;
+        controller.OnConfirmationRequired += value => kind = value;
+
         controller.RequestQuit();
 
+        Assert.AreEqual(GameplaySessionConfirmationKind.Quit, kind);
+        Assert.AreEqual(0, quitter.QuitCount);
+
+        Object.DestroyImmediate(playerRoot);
+        Object.Destroy(controllerObject);
+    }
+
+    [Test]
+    public void RequestQuit_DevelopmentSession_QuitsDirectly()
+    {
+        Assert.IsTrue(GameSessionManager.Instance.TryStartDevelopment("DemoScene"));
+        GameStateManager.Instance.ResetToPlaying();
+        GameStateManager.Instance.Pause();
+        var (playerRoot, stat, transform) = BuildPlayerFixture();
+        var quitter = new FakeApplicationQuitter();
+        GameplaySessionController controller = BuildController(stat, transform, quitter, out GameObject controllerObject);
+
+        GameplaySessionConfirmationKind? kind = null;
+        controller.OnConfirmationRequired += value => kind = value;
+
+        controller.RequestQuit();
+
+        Assert.IsNull(kind);
         Assert.AreEqual(1, quitter.QuitCount);
+
+        Object.DestroyImmediate(playerRoot);
+        Object.Destroy(controllerObject);
+    }
+
+    // ---- Save and Return / Save and Quit through the slot picker (D-017 revision 2026-11-29) ----
+
+    [Test]
+    public void BeginSaveToSlotBeforeQuit_EmptySlot_SavesChosenSlotThenQuits()
+    {
+        BeginPausedSession(1, MakeActiveSave());
+        GameSessionManager.Instance.MarkDirty();
+        var (playerRoot, stat, transform) = BuildPlayerFixture();
+        var quitter = new FakeApplicationQuitter();
+        GameplaySessionController controller = BuildController(stat, transform, quitter, out GameObject controllerObject);
+
+        controller.BeginSaveToSlotBeforeQuit();
+        Assert.IsTrue(controller.HasPendingExitAfterSave);
+        Assert.AreEqual(0, quitter.QuitCount, "Arming the exit must not quit before a slot is saved.");
+
+        controller.RequestSaveToSlot(2);
+
+        Assert.AreEqual(1, quitter.QuitCount);
+        Assert.AreEqual(2, controller.ActiveSlotId);
+        Assert.IsTrue(_fakeRepository.TryReadSave(2, out _));
+        Assert.IsFalse(controller.HasPendingExitAfterSave);
+
+        Object.DestroyImmediate(playerRoot);
+        Object.Destroy(controllerObject);
+    }
+
+    [Test]
+    public void BeginSaveToSlotBeforeQuit_OccupiedSlot_QuitsOnlyAfterOverwriteConfirm()
+    {
+        BeginPausedSession(1, MakeActiveSave());
+        _fakeRepository.WriteSave(2, MakeActiveSave("slot-2-existing"));
+        var (playerRoot, stat, transform) = BuildPlayerFixture();
+        var quitter = new FakeApplicationQuitter();
+        GameplaySessionController controller = BuildController(stat, transform, quitter, out GameObject controllerObject);
+
+        controller.BeginSaveToSlotBeforeQuit();
+        controller.RequestSaveToSlot(2);
+        Assert.AreEqual(0, quitter.QuitCount, "Must wait for the overwrite confirmation.");
+
+        controller.CancelSaveToSlot();
+        Assert.IsTrue(controller.HasPendingExitAfterSave, "Cancelling one overwrite keeps the picker flow alive.");
+
+        controller.RequestSaveToSlot(2);
+        controller.ConfirmOverwriteAndSave();
+
+        Assert.AreEqual(1, quitter.QuitCount);
+        Assert.AreEqual(2, controller.ActiveSlotId);
+
+        Object.DestroyImmediate(playerRoot);
+        Object.Destroy(controllerObject);
+    }
+
+    [Test]
+    public void CancelPendingExitAfterSave_LaterSaveDoesNotQuit()
+    {
+        BeginPausedSession(1, MakeActiveSave());
+        var (playerRoot, stat, transform) = BuildPlayerFixture();
+        var quitter = new FakeApplicationQuitter();
+        GameplaySessionController controller = BuildController(stat, transform, quitter, out GameObject controllerObject);
+
+        controller.BeginSaveToSlotBeforeQuit();
+        controller.CancelPendingExitAfterSave();
+        controller.RequestSaveToSlot(2);
+
+        Assert.AreEqual(0, quitter.QuitCount);
+        Assert.AreEqual(GameState.Paused, GameStateManager.Instance.CurrentState);
+
+        Object.DestroyImmediate(playerRoot);
+        Object.Destroy(controllerObject);
+    }
+
+    [Test]
+    public void BeginSaveToSlotBeforeQuit_SaveFails_DoesNotQuitAndDisarms()
+    {
+        BeginPausedSession(1, MakeActiveSave());
+        GameSessionManager.Instance.MarkDirty();
+        var (playerRoot, stat, transform) = BuildPlayerFixture();
+        var quitter = new FakeApplicationQuitter();
+        GameplaySessionController controller = BuildController(stat, transform, quitter, out GameObject controllerObject);
+        _fakeRepository.FailNextWrite = true;
+
+        controller.BeginSaveToSlotBeforeQuit();
+        controller.RequestSaveToSlot(2);
+
+        Assert.AreEqual(0, quitter.QuitCount, "A failed save must never be followed by a quit.");
+        Assert.IsFalse(controller.HasPendingExitAfterSave);
+        Assert.IsTrue(GameSessionManager.Instance.IsDirty);
+
+        Object.DestroyImmediate(playerRoot);
+        Object.Destroy(controllerObject);
+    }
+
+    [UnityTest]
+    public IEnumerator BeginSaveToSlotBeforeReturn_SavesChosenSlotThenReturns()
+    {
+        BeginPausedSession(1, MakeActiveSave());
+        GameSessionManager.Instance.MarkDirty();
+        var (playerRoot, stat, transform) = BuildPlayerFixture();
+        GameplaySessionController controller = BuildController(stat, transform, null, out GameObject controllerObject);
+
+        controller.BeginSaveToSlotBeforeReturn();
+        Assert.AreEqual(GameState.Paused, GameStateManager.Instance.CurrentState);
+
+        controller.RequestSaveToSlot(3);
+
+        Assert.IsTrue(_fakeRepository.TryReadSave(3, out _));
+        Assert.AreEqual(GameState.Loading, GameStateManager.Instance.CurrentState);
+
+        yield return WaitForState(GameState.MainMenu, 15f);
 
         Object.DestroyImmediate(playerRoot);
         Object.Destroy(controllerObject);

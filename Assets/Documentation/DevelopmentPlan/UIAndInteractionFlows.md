@@ -209,8 +209,11 @@ Paused
 ├─ Save Game → Save Slot Overlay → (Empty: Saving trực tiếp | Valid/Corrupted/IncompatibleVersion:
 │  Confirm Overwrite → Saving) → Paused (Phase 10: chọn slot, không tự ghi vào ActiveSlotId)
 ├─ Load Game → Load Slot Overlay → Loading
-├─ Back to Menu → Save and Return / Return Without Saving / Cancel → MainMenu nếu người chơi xác nhận
-└─ Quit Desktop → confirmation flow
+├─ Back to Menu → Save and Return / Return Without Saving / Cancel
+│  Save and Return → Save Slot Overlay (chọn slot, Confirm Overwrite nếu có dữ liệu) → Saving → MainMenu
+│  (Back/Cancel ở overlay hoặc save lỗi → Paused) — D-017 revision 2026-11-29
+└─ Exit (Quit Desktop) → Save and Quit / Quit Without Saving / Cancel (luôn hỏi trong ô lưu)
+   Save and Quit → Save Slot Overlay → Saving → thoát game (Back/Cancel hoặc save lỗi → Paused)
 ```
 
 ### Inventory visual direction
