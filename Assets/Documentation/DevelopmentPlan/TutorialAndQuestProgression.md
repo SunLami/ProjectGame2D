@@ -155,7 +155,17 @@ Merric (npc.town.artificer)
   quest.act1.ring_of_forge      Visit (Talk) Merric -> reward: 10 Gold Bars; IsSmithingStationUnlocked
   quest.act1.forge_brasstan_edge Auto-starts after Quest 4; craft Brasstan Edge and turn in to Merric before Agnes
 Agnes (npc.town.hermetist)
-  quest.act1.far_from_your_kind Visit Agnes, then open Skills through her training dialogue; IsBlackArtsStationUnlocked
+  quest.act1.far_from_your_kind Visit Agnes, open Skills through her training dialogue, then turn in to Agnes; IsBlackArtsStationUnlocked
+```
+
+Act II continues after Agnes (D-127):
+
+```text
+Cenhelm (npc.town.elder)       quest.act2.first_steps       Talk (1-1, autoTurnIn)
+Wigheard (npc.town.guildmaster) quest.act2.steel_supplies   Talk, then read the Game Encyclopedia (1-2, autoTurnIn)
+Edyth (npc.herbalist, MapDuy)  quest.act2.bitter_sweet      Talk (1-3, autoTurnIn) -> 5 Small Health Potions
+Badda (npc.knacker, MapDuy)    quest.act2.for_what_remains  Talk, buy 10 Leather, turn in (1-4; 240 G on accept)
+Wigheard                       quest.act2.road_ahead        Talk (1-5, autoTurnIn) -> "Act I Completed!!!" popup
 ```
 
 No quest in this Act carries `isMainQuest`/`isTutorialQuest`; the Main Quest gate stays locked
@@ -170,7 +180,7 @@ interaction can satisfy a Talk objective and move the quest to `ReadyToTurnIn`. 
 hand-ins, the previous NPC grants rewards and unlocks the next quest after a separate conversation.
 The tracker points to the hand-in NPC while the quest is ready. Wigheard's quest is ready to turn in after
 equipping the sword. Planting starts the harvest quest automatically at the farm, and Agnes's
-quest completes when her training dialogue opens Skills. Do not auto-accept a quest that still has a giver (via
+quest becomes ready when her training dialogue opens Skills and is handed in by speaking to her again (D-127). Do not auto-accept a quest that still has a giver (via
 `TrainingAreaQuestFlow`, `TutorialManager`'s `WaitForQuest` step, or similar glue): doing so skips
 the `Available` state the marker and dialogue resolution both depend on, so the giver falls back to
 its generic greeting instead of that quest's line, and a same-NPC two-objective quest (e.g. "Talk A,
@@ -218,8 +228,8 @@ flow above (stable quest IDs, save V13 and NPC dialogue → accept popup → sec
   `_craftingUnlockQuestId` (`quest.act1.ring_of_forge` / `quest.act1.far_from_your_kind`); an early
   attempt shows `Act1SmithingLocked` / `Act1BlackArtsLocked` naming the quest that unlocks it. This is
   the explicit design exception to "quest chain does not gate crafting" (Google Doc: "The Smithing /
-  Black Arts Station is unlocked"). Act I ends at the `far_from_your_kind` turn-in; afterwards only
-  `quest.side.potion_supply.001` becomes Available.
+  Black Arts Station is unlocked"). Act I ends at the `far_from_your_kind` turn-in; afterwards
+  Act II becomes Available (D-127).
 - **Three guidance surfaces.**
   - `TutorialOverlayRoot`: Input Tutorial steps first; when no step is pending (or it is a
     `WaitForQuest` step) it shows the tracked quest's current objective `ControlHint` (shop, farm
@@ -329,7 +339,7 @@ Production quest completions grant gold through the existing QuestRewardDefiniti
 Act I supplies 140 G on accepting A Drink Before the Road, then awards 20 G for completing it, 8 G (Stocking Up,
 Oswin), 10 G (Stocking Up, Eadric), 24 G (Back to the Fields), 12 G (Back to Eadric),
 18 G (Back to Oswin), 30 G (Cast a Line), 25 G (The Ring of the Forge), and 30 G
-(Far From Your Kind). Potion Supply awards 28 G against its 20 G purchase.
+(Far From Your Kind).
 Item and EXP rewards retain their authored values. The first reward covers both drink
 purchases at maximum quotes. The mandatory stages between the drinks and fishing award
 enough gold to buy Worm Bait at up to 3 G each, including spare bait for failed attempts.

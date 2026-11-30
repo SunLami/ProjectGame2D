@@ -100,18 +100,30 @@ public class SoundFXManager : MonoBehaviour
             ? (Vector2)Instance._playerFootPos.position
             : playerPosition;
         AudioClip clip = map != null ? map.GetCurrentTileAudioClip(position) : null;
-        bool inVillage = map != null && map.gameObject.scene.name == "MapNhat";
-        float volume = inVillage ? (isRunning ? 0.82f : 0.62f) : 1f;
+        // Same walk/run gain in every map (D-124): the gain used to apply to MapNhat only (scene-name check).
+        float volume = FootstepGain(isRunning);
 
         if (clip != null)
             _audioSource.PlayOneShot(clip, volume);
-        else if (!string.IsNullOrEmpty(FallbackFootstepId))
-            PlaySfx(FallbackFootstepId, volume);
+        else
+            PlaySfx(ResolvedFallbackFootstepId, volume);
     }
 
+    public const float WalkFootstepGain = 0.62f;
+    public const float RunFootstepGain = 0.82f;
+
+    /// <summary>Surface used when neither the walked tile nor the active scene profile names one (D-124): a gameplay
+    /// map without footstep data is never silent.</summary>
+    public const string DefaultFootstepId = SfxIds.StepGrass;
+
+    public static float FootstepGain(bool isRunning) => isRunning ? RunFootstepGain : WalkFootstepGain;
+
     /// <summary>Footstep SFX id used when the tile under the player has no clip (set by <see cref="SceneAmbience"/>
-    /// for arenas without walkable-tile audio). Null/empty = silent.</summary>
+    /// from the active scene's <see cref="SfxSceneProfile.fallbackFootstepId"/>). Null/empty = <see cref="DefaultFootstepId"/>.</summary>
     public static string FallbackFootstepId { get; set; }
+
+    public static string ResolvedFallbackFootstepId =>
+        string.IsNullOrEmpty(FallbackFootstepId) ? DefaultFootstepId : FallbackFootstepId;
 
     /// <summary>Plays a one-shot SFX resolved by ID from the shared SoundFXLibrary (see
     /// AudioSfxSystem.md for the catalog). No-ops silently if the ID or library is missing so a

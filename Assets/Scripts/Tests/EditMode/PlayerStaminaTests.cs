@@ -11,6 +11,8 @@ public sealed class PlayerStaminaTests
         GameObject playerObject = new GameObject("PlayerStat_Stamina_Test");
         PlayerStat stat = playerObject.AddComponent<PlayerStat>();
         SetPrivate(stat, "_stamina", stat.MaxStamina);
+        // EditMode does not run Awake, so health starts at 0 and the player would count as dead.
+        SetPrivate(stat, "_health", stat.MaxHealth);
 
         try
         {

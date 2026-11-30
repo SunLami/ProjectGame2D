@@ -349,20 +349,24 @@ public class InventoryManager : MonoBehaviour
         return true;
     }
 
-    public void AddGold(int amount)
+    /// <param name="source">Analytics source id (EconomyDomainEvents), e.g. "enemy_kill".</param>
+    public void AddGold(int amount, string source = EconomyDomainEvents.SourceUnknown)
     {
         if (amount <= 0) return;
 
         _gold += amount;
         OnInventoryChanged?.Invoke();
+        EconomyDomainEvents.RaiseGoldEarned(amount, source);
     }
 
-    public bool SpendGold(int amount)
+    /// <param name="sink">Analytics sink id (EconomyDomainEvents), e.g. "repair".</param>
+    public bool SpendGold(int amount, string sink = EconomyDomainEvents.SourceUnknown, string itemId = null)
     {
         if (amount <= 0 || _gold < amount) return false;
 
         _gold -= amount;
         OnInventoryChanged?.Invoke();
+        EconomyDomainEvents.RaiseGoldSpent(amount, sink, itemId);
         return true;
     }
 
@@ -542,6 +546,8 @@ public class InventoryManager : MonoBehaviour
         _gold -= cost;
         OnInventoryChanged?.Invoke();
         QuestDomainEvents.RaiseInventoryItemAdded(item.itemId, amount);
+        if (cost > 0)
+            EconomyDomainEvents.RaiseGoldSpent(cost, "shop_purchase", item.itemId);
         return true;
     }
 

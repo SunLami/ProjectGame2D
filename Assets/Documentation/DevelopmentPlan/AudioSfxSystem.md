@@ -270,3 +270,9 @@ If an Editor reload interrupts an additive transition, the scene flow retains on
 2026-11-27 owner revision: background music is Main Menu only. MapNhat uses its existing village and forest SFX beds, and MapDuy and the boss arenas retain their authored ambience profiles. Music settings remain independent of ambience and other SFX.
 
 2026-11-27 — MapNhat footsteps use tile sounds with a grass fallback and lower walk gain than run gain. The village/forest layers use 0.48/0.22 and the UI category uses 0.85 in the MapNhat scene mix.
+
+2026-11-29 (D-124) — Footsteps are wired the same way in every playable map: Bootstrap `SoundFXManager`/`SoundFXLibrary`,
+the scene's `SceneAmbience` + `SfxSceneProfile.fallbackFootstepId` (MapNhat/MapDuy grass, Earth/Wind stone, Water sand),
+walk/run gain 0.62/0.82 everywhere, and `sfx.step.grass` as the default when a scene names no surface. Tile clips from
+`MapManager` remain an optional override (no tile currently maps: `RockTileData` references missing tiles). Validation:
+`SceneSfxWiringTests` (EditMode) and `SceneFootstepPlayModeTests` (PlayMode).

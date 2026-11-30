@@ -108,6 +108,8 @@ cập nhật tài liệu liên quan trước hoặc cùng lúc với code.
 42. [Inventory Tabbed Redesign Plan](InventoryTabbedRedesignPlan.md): kế hoạch độ lại toàn bộ
     `InventoryUIController` với bookmark All/Weapon/Resources/Food/Potion và Quick Assign 1–4; giữ
     contract quick bar tám slot hiện có, chờ owner duyệt mapping category trước khi gen/implement.
+43. [Analytics Tracking](AnalyticsTracking.md): D-125 — Firebase/GA4 Measurement Protocol cho PC/macOS,
+    tracking plan v2 cho UA (event, context, cohort, attribution PC), consent và hàng đợi offline.
 
 Kế hoạch chuẩn hóa Canvas, kích thước và layout theo từng cửa sổ: [Popup Layout Standard](PopupLayoutStandardPlan.md).
 

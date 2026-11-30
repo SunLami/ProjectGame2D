@@ -73,7 +73,7 @@ Năm gem do Agnes — Hermetist (`npc.town.hermetist`) mua và bán tại `shop.
 
 2026-10-22 owner revision: `item.material.fish_fillet` is a stackable material at Gastronome. One selected fish instance (any current species, any weight) yields two fillets via crafting; price remains pending. Harvest Stew costs 2 Meat + 2 Carrot + 2 Mushroom + 2 Chillie. Trailrunner Fish Broth costs 2 Fish Fillet + 2 Lemon + 2 Carrot + 2 Cucumber and moves to Gastronome. Orchard Elixir costs one each Lemon/Apple/Carrot/Grape Juice; each Juice uses two corresponding produce. Stable output IDs and buff effects unchanged. See SheetContentExpansion.md for current verification.
 
-New stable IDs: item.material.meat, item.material.bone, item.material.bone_ash, item.material.slime, item.material.health_herb and item.material.mana_herb. Bone refining outputs three Bone Ash per Bone; NPC/station remain empty. Tree drop is exactly three Wood Log; a presentation-only ResourceVisualVariants chooses among existing tree sprites. Health/Mana plants drop three matching herbs. Seven reusable node prefabs and three wildlife prefabs are authored under Assets/Prefabs/SheetContent; placed DemoScene nodes use explicit registry entries and unique persistent IDs. Wildlife is ordinary respawn-on-scene-load content; dropped loot is transient, retained when inventory is full. Unknown commerce prices are explicitly marked pending, not converted into free stock. Legacy ore/bar/gem IDs, Coal/Merric and station.forge decisions are unchanged.
+New stable IDs: item.material.meat, item.material.bone, item.material.bone_ash, item.material.slime, item.material.health_herb and item.material.mana_herb. Bone refining outputs three Bone Ash per Bone; NPC/station remain empty. Tree drop is two to three Wood Log (D-128, previously exactly three); a presentation-only ResourceVisualVariants chooses among existing tree sprites. Health/Mana plants drop three matching herbs. Seven reusable node prefabs and three wildlife prefabs are authored under Assets/Prefabs/SheetContent; placed DemoScene nodes use explicit registry entries and unique persistent IDs. Wildlife is ordinary respawn-on-scene-load content; dropped loot is transient, retained when inventory is full. Unknown commerce prices are explicitly marked pending, not converted into free stock. Legacy ore/bar/gem IDs, Coal/Merric and station.forge decisions are unchanged.
 
 ### NPC shop price completion
 
@@ -132,7 +132,7 @@ health bar shows the authored display name and rolled level above the fill when 
 
 ### Knacker in MapDuy
 
-Knacker trades Slime (buy 6–8 G, sell 2–3 G), Bone (buy 10–12 G, sell 4–5 G), and Bone Ash (buy 4–5 G, sell 1–2 G). His dialogue opens the shop or the crafting window. His crafting station converts one Bone into three Bone Ash.
+Knacker trades Leather (16–24 G buy, 8–12 G sell) and Meat (6–8 G buy, 3–4 G sell) since D-127. Knacker trades Slime (buy 6–8 G, sell 2–3 G), Bone (buy 10–12 G, sell 4–5 G), and Bone Ash (buy 4–5 G, sell 1–2 G). His dialogue opens the shop or the crafting window. His crafting station converts one Bone into three Bone Ash.
 
 ### Herbalist in MapDuy
 
@@ -147,3 +147,9 @@ Slime awards 25 EXP and 50 G, drops 3 Slime, and has a 5% chance to drop Water O
 Ent (Woodling) awards 100 EXP and 150 G, drops 10 Wood Log, and has a 10% chance to drop Wind Orb.
 Hare (Rabbit), Deer and Boar award 10, 5 and 20 EXP respectively. Their item quantities follow the existing wildlife table.
 EXP and gold are granted on death. Items use the ground-loot pickup.
+
+### Gathering rewards (D-128)
+
+Each fully harvested ore vein or tree awards 10 EXP when its loot is collected; herbs award none. Ore veins keep 2–3 ore
+and add a 5% roll for 1–2 gems: Copper/Tanzanite, Iron/Citrine, Gold/Opal, Tin/Charoite, Diamond/Emerald.
+Trees drop 2–3 Wood Log. Gather quests count only the node's own resource, not bonus gems.

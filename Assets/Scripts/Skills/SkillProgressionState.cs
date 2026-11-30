@@ -29,6 +29,10 @@ public sealed class SkillProgressionState
     private readonly string[] _loadout = new string[4];
     public int Points { get; private set; }
     public event Action Changed;
+    /// <summary>Player-initiated learn (not restore).</summary>
+    public event Action<string> Learned;
+    /// <summary>Player-initiated loadout change: (slot, skillId).</summary>
+    public event Action<int, string> SkillEquipped;
     public bool IsLearned(string id) => id != null && _learned.Contains(id);
     public string Equipped(int slot) => slot >= 0 && slot < 4 ? _loadout[slot] : null;
     public void AwardLevel(int level)
@@ -42,14 +46,14 @@ public sealed class SkillProgressionState
     {
         if (catalog == null || !catalog.TryResolve(id, out var d) || d.learningCost <= 0
             || IsLearned(id) || Points < d.learningCost) return false;
-        Points -= d.learningCost; _learned.Add(id); Changed?.Invoke(); return true;
+        Points -= d.learningCost; _learned.Add(id); Changed?.Invoke(); Learned?.Invoke(id); return true;
     }
     public bool Equip(SkillCatalog catalog, int slot, string id)
     {
         if (slot < 0 || slot >= 4 || catalog == null || !catalog.TryResolve(id, out _) || !IsLearned(id)) return false;
         if (_loadout[slot] == id) return true;
         for (int i = 0; i < 4; i++) if (_loadout[i] == id) _loadout[i] = null;
-        _loadout[slot] = id; Changed?.Invoke(); return true;
+        _loadout[slot] = id; Changed?.Invoke(); SkillEquipped?.Invoke(slot, id); return true;
     }
     public void Restore(SkillProgressionSaveData data, int level)
     {

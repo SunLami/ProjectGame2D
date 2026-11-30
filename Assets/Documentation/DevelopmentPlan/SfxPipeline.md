@@ -51,9 +51,9 @@ Chạy lại: `python Tools/sfx/build_sfx.py [pattern…] [--force]` → `python
 
 ## 2. Runtime (Assets/Scripts)
 
-- `GameManagers/SoundFXManager.cs`: pool 12 voice, `PlaySfx(id, vol[, jitter])`, `PlaySfxAt(id, pos, vol)` (nhỏ dần theo khoảng cách + pan), `StartLoop(id, level, pitch, fadeIn)` → `SfxLoopHandle`, `HasSfx`, `FallbackFootstepId`, `RecentRequests` (phục vụ test). Id không có clip: cảnh báo một lần, không throw. Âm lượng chung vẫn là `SettingsService.SfxVolume`.
+- `GameManagers/SoundFXManager.cs`: pool 12 voice, `PlaySfx(id, vol[, jitter])`, `PlaySfxAt(id, pos, vol)` (nhỏ dần theo khoảng cách + pan), `StartLoop(id, level, pitch, fadeIn)` → `SfxLoopHandle`, `HasSfx`, `FallbackFootstepId` (rỗng = `DefaultFootstepId` `sfx.step.grass`; gain walk/run 0.62/0.82 ở mọi map — D-124), `RecentRequests` (phục vụ test). Id không có clip: cảnh báo một lần, không throw. Âm lượng chung vẫn là `SettingsService.SfxVolume`.
 - `SoundFXLibrary`: mỗi group có `volume, pitchJitter, minInterval, maxVoices, loop` (mặc định 0 = hành vi cũ nên 7 id UI cũ không đổi).
-- `Audio/SfxThrottle.cs`, `Audio/SfxLoopHandle.cs`, `Audio/SfxIds.cs` (sinh tự động), `Audio/EnemySfx.cs` (suy ra họ Slime/Goblin/Ent từ tên GameObject), `Audio/MobVoiceTimer.cs` (nhịp alert/idle của quái/thú), `Audio/SceneAmbience.cs` (bed ambience + footstep fallback theo scene).
+- `Audio/SfxThrottle.cs`, `Audio/SfxLoopHandle.cs`, `Audio/SfxIds.cs` (sinh tự động), `Audio/EnemySfx.cs` (suy ra họ Slime/Goblin/Ent từ tên GameObject), `Audio/MobVoiceTimer.cs` (nhịp alert/idle của quái/thú), `Audio/SceneAmbience.cs` (bed ambience + footstep fallback theo scene; ambience bật sau cùng giữ footstep/mix khi hai scene chồng nhau lúc chuyển map — D-124).
 - Editor: `Assets/Editor/Sfx/SfxCatalogApplier.cs` (import mono/Decompress On Load, loop = Vorbis; đồng bộ `SfxBank`; xem mục 2b), `SceneAmbienceInstaller.cs` (menu `Tools/SFX/Install Scene Ambience`).
 
 
@@ -65,7 +65,7 @@ Mọi cài đặt là ScriptableObject, mở lên là sửa; không cần chạy
 - **`SfxSceneProfile`** (`Assets/Resources/Audio/SfxScenes/<Scene>.asset`, 6 asset): tiếng nền chính/phụ, mức, fade, bước chân dự phòng — mỗi ô là **dropdown** liệt kê sound theo bank (`[SfxId]`) — cùng volume/Mute theo loại SFX và override từng sound. `SceneAmbience` của scene đọc profile theo tên scene khi nạp.
 - **Tools > SFX > SFX Manager**: cửa sổ mỏng, trái là danh sách bank (hoặc scene), phải nhúng đúng inspector của asset đó.
 - Menu còn lại (chỉ dùng khi chạy Python hoặc thêm scene): `Apply Catalog (import settings + add missing bank rows)` chỉ **thêm dòng còn thiếu**, không đụng dòng đã có (chỉnh tay an toàn); `Reset ALL bank rows from catalog (overwrites edits)` đặt lại từ catalog; `Install Scene Ambience` thêm object `SceneAmbience` + profile mặc định cho scene.
-- Test: `SfxDatabaseTests` (nhân/mute của profile, bank đủ clip + nhãn cho mọi `SfxIds`, profile tham chiếu sound tồn tại), Play Mode: mute Combat trong profile thì `hit_impact` không phát.
+- Test: `SceneSfxWiringTests` (D-124: mọi map chơi được trong Build Settings dùng SoundFXManager của Bootstrap, có SceneAmbience + profile + footstep có clip), `SceneFootstepPlayModeTests`; `SfxDatabaseTests` (nhân/mute của profile, bank đủ clip + nhãn cho mọi `SfxIds`, profile tham chiếu sound tồn tại), Play Mode: mute Combat trong profile thì `hit_impact` không phát.
 
 ## 3. Điểm gọi (hook points)
 
@@ -83,7 +83,7 @@ Mọi cài đặt là ScriptableObject, mở lên là sửa; không cần chạy
 | Fishing/Farming | `FishingMinigameController` (cast/splash/bite/reel/catch/fail), `FarmPlot` (plant/harvest) |
 | D-122 (mới) | `PlayerCombat` (tay không `combat.unarmed_*` vs kiếm `player_attack/hit_impact/hit_crit` theo ô Weapon; hình nộm `combat.dummy_hit`), `PlayerShieldBlock`/`Player.TakeDamage` (`shield_raise/block`), `EnemySfx` (Ent theo tên `Ent*`), `WildlifeSfx` (`wildlife.deer/boar/rabbit_*`), `ConsumableUseHandler` (`inventory.eat/drink/use_potion`; potion đang hồi chiêu chỉ dùng tiếng toast có sẵn), `SkillPanelUI` (`ui.skill_learn/assign`), `SkillTestHarness` (`ui.skill_cooldown` khi hồi chiêu/thiếu mana), `GameStateManager` (trang Inventory → `inventory.open/close`, Map → `ui.map_open/close`), `InventoryDiscardConfirmUI` (`inventory.drop`), `ActorLootDrop` (`world.loot_drop`), `TideController` (`bossw.tide_loop` theo mực nước + `bossw.tide_rise` một lần mỗi chu kỳ triều) |
 | D-122 (bổ sung 2) | `EnemyUniversal` (`enemy.<slime|goblin|ent>_alert` khi chuyển Idle/Patrol/ReturnHome → Chase; `_idle` hiếm khi Idle/Patrol), `WildlifeActor` (`wildlife.<boar|deer|rabbit>_alert` khi người chơi vào tầm phản ứng; `boar/deer_idle` khi lang thang), nhịp do `Audio/MobVoiceTimer.cs` (alert tối đa 1 lần/4 s mỗi con; idle 8–16 s, chỉ trong 8 ô quanh người chơi) |
-| Ambience | `SceneAmbience` trong MainMenu, DemoScene, MapNhat, MapDuy, BossArena_Earth (hang động + gió, step đá), BossArena_Water (bãi biển + gió, step cát) |
+| Ambience | `SceneAmbience` trong MainMenu, DemoScene (step cỏ), MapNhat (step cỏ), MapDuy (step cỏ), BossArena_Earth (hang động + gió, step đá), BossArena_Water (bãi biển + gió, step cát), BossArena_Wind (gió, step đá) |
 
 Id đã có clip nhưng **chưa gắn điểm gọi** (để dành): `sfx.ui.tab`, `sfx.craft.start`, `sfx.farm.water` (Farming chưa có tưới), `sfx.skill.cast_generic`, `sfx.skill.hit_flesh`, `sfx.amb.night` ngoài MainMenu. (`inventory.open/close/drop/use_potion` đã gắn từ D-122.)
 

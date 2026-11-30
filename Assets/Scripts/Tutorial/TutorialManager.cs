@@ -22,6 +22,9 @@ public sealed class TutorialManager : MonoBehaviour
 
     public bool IsCompleted => _completed;
 
+    /// <summary>Zero-based index of CurrentStep (analytics funnel position).</summary>
+    public int CurrentStepIndex => _currentIndex;
+
     public TutorialStepDefinition CurrentStep =>
         _completed || _tutorialDefinition == null
         || _currentIndex < 0 || _currentIndex >= _tutorialDefinition.Steps.Count

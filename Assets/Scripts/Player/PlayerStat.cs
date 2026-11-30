@@ -60,6 +60,8 @@ public class PlayerStat : MonoBehaviour
     public event Action<float, float> OnStaminaChanged;
     public event Action<float, float> OnManaChanged;
     public event Action<int> OnLevelUp;
+    /// <summary>Raised once when health reaches 0 from damage (not from save restore).</summary>
+    public event Action Died;
     public event Action<int, int> OnExperienceChanged;
 
     public int Level => _level;
@@ -141,6 +143,8 @@ public class PlayerStat : MonoBehaviour
 
         _health = Mathf.Clamp(_health - finalDamage, 0f, MaxHealth);
         OnHealthChanged?.Invoke(_health, MaxHealth);
+        if (IsDead)
+            Died?.Invoke();
 
         return new PlayerDamageResult(
             IsDead ? PlayerDamageOutcome.Killed : PlayerDamageOutcome.Damaged,

@@ -179,7 +179,7 @@ public static class SheetContentAuthoring
         }
         var wood=AssetDatabase.LoadAssetAtPath<ResourceNodeDefinition>("Assets/Resources/World/ResourceNodes/WoodTree.asset");
         var data=new SerializedObject(wood);
-        WriteLoot(data.FindProperty("_lootTable"),(FindItem("item.material.wood_log"),3,3));
+        WriteLoot(data.FindProperty("_lootTable"),(FindItem("item.material.wood_log"),2,3));
         data.ApplyModifiedPropertiesWithoutUndo();EditorUtility.SetDirty(wood);
     }
     private static GameObject CloneNode(string name,ResourceNodeDefinition def,bool herb)

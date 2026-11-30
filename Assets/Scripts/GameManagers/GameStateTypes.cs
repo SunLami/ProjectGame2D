@@ -27,7 +27,8 @@ public enum GameplayMenuPage
     QuestLog,
     Map,
     Settings,
-    Skills
+    Skills,
+    Encyclopedia
 }
 
 public readonly struct GameStatePolicy

@@ -12,7 +12,12 @@ public sealed class WorldMessagePopupUI : MonoBehaviour
     private static WorldMessagePopupUI _instance;
     private bool _ownsDialogueState;
 
-    public static void Show(string message)
+    public static void Show(string message) => Show("AREA UNAVAILABLE", message);
+
+    /// <summary>Single centred line, without the area title.</summary>
+    public static void ShowAnnouncement(string message) => Show(message, string.Empty);
+
+    private static void Show(string title, string message)
     {
         if (GameStateManager.Instance == null
             || GameStateManager.Instance.CurrentState != GameState.Playing)
@@ -20,7 +25,7 @@ public sealed class WorldMessagePopupUI : MonoBehaviour
 
         if (_instance == null)
             _instance = Build();
-        _instance.Open(message);
+        _instance.Open(title, message);
     }
 
     private static WorldMessagePopupUI Build()
@@ -63,13 +68,19 @@ public sealed class WorldMessagePopupUI : MonoBehaviour
         TMP_Text label = CreateText("Label", button.transform, "OK", 20f, Color.white);
         Stretch(label.rectTransform);
 
+        _titleText = title;
         _messageText = body;
     }
 
+    private TMP_Text _titleText;
     private TMP_Text _messageText;
 
-    private void Open(string message)
+    private void Open(string title, string message)
     {
+        bool announcement = string.IsNullOrEmpty(message);
+        _titleText.text = title;
+        _titleText.fontSize = announcement ? 36f : 28f;
+        _titleText.rectTransform.anchoredPosition = new Vector2(0f, announcement ? 20f : 55f);
         _messageText.text = message;
         gameObject.SetActive(true);
         transform.SetAsLastSibling();

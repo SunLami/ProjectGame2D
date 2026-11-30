@@ -175,6 +175,9 @@ public class PauseMenuUI : MonoBehaviour
     {
         bool wasSaveMode = _isSaveSlotMode;
         bool wasOpen = _loadOverlay.activeSelf;
+        // Leaving the picker without a successful save cancels a pending Save-and-Return/Quit.
+        if (_sessionController != null && _sessionController.HasPendingExitAfterSave)
+            _sessionController.CancelPendingExitAfterSave();
         _loadOverlay.SetActive(false);
         _pausePanel.SetActive(true);
         if (wasOpen)
@@ -340,13 +343,19 @@ public class PauseMenuUI : MonoBehaviour
             return;
         }
 
+        // Save and Return / Save and Quit: the player chooses the slot; the controller exits only
+        // after that slot save succeeds (D-017 revision 2026-11-29).
         GameplaySessionConfirmationKind? kind = _confirmationKind;
         CloseConfirmation();
         if (kind == GameplaySessionConfirmationKind.ReturnToMainMenu)
-            _sessionController.ConfirmSaveAndReturn();
+            _sessionController.BeginSaveToSlotBeforeReturn();
         else if (kind == GameplaySessionConfirmationKind.Quit)
-            _sessionController.ConfirmSaveAndQuit();
-        Refresh();
+            _sessionController.BeginSaveToSlotBeforeQuit();
+
+        if (_sessionController.HasPendingExitAfterSave)
+            OpenSlotOverlay(true);
+        else
+            Refresh();
     }
 
     private void LayoutConfirmationActions(bool showWithoutSave)

@@ -35,6 +35,8 @@ public sealed class QuestNpcInteractionUI : MonoBehaviour
     [SerializeField] private TMP_Text _promptText;
     [SerializeField] private TMP_Text _feedbackText;
     [SerializeField] private Button _interactionButton;
+    [Tooltip("Local position of the marker created when _markerText is not authored.")]
+    [SerializeField] private Vector2 _runtimeMarkerOffset = new(0f, 1.2f);
 
     [Tooltip("Fallback dialogue used when no entry in _questDialogues matches the quest currently "
         + "being offered/turned in at this NPC (or when there is none, e.g. all quests exhausted).")]
@@ -70,7 +72,8 @@ public sealed class QuestNpcInteractionUI : MonoBehaviour
     {
         InitializeMarkerPresentation();
         HideFeedbackText();
-        _interactionButton.onClick.AddListener(TryInteract);
+        if (_interactionButton != null)
+            _interactionButton.onClick.AddListener(TryInteract);
         BindQuestManager();
         QuestNpcRegistry.Register(_npcId, transform);
     }
@@ -83,7 +86,8 @@ public sealed class QuestNpcInteractionUI : MonoBehaviour
 
     private void OnDisable()
     {
-        _interactionButton.onClick.RemoveListener(TryInteract);
+        if (_interactionButton != null)
+            _interactionButton.onClick.RemoveListener(TryInteract);
         UnbindQuestManager();
         _playerColliders.Clear();
         QuestNpcRegistry.Unregister(_npcId, transform);
@@ -164,7 +168,7 @@ public sealed class QuestNpcInteractionUI : MonoBehaviour
         if (dialogue != null && DialogueUI.Instance != null
             && DialogueUI.Instance.Open(dialogue, outcomeId => CompleteDialogueInteraction(outcomeId, offered)))
         {
-            _promptRoot.SetActive(false);
+            HidePrompt();
             return;
         }
 
@@ -272,6 +276,11 @@ public sealed class QuestNpcInteractionUI : MonoBehaviour
         }
         else if (outcomeId == TraderNpcInteractionUI.StorageOutcomeId)
             FarmStorageUI.Instance?.Open(_playerInput);
+        else if (outcomeId == GameEncyclopediaUI.OpenOutcomeId)
+        {
+            if (GameEncyclopediaUI.Open())
+                _service?.ReportConversation(_npcId, outcomeId);
+        }
         else if (outcomeId == SkillPanelUI.TrainingOutcomeId)
         {
             if (SkillPanelUI.OpenFromTrainer())
@@ -306,7 +315,7 @@ public sealed class QuestNpcInteractionUI : MonoBehaviour
         if (_service == null)
         {
             SetMarker(null, string.Empty);
-            _promptRoot.SetActive(false);
+            HidePrompt();
             return;
         }
 
@@ -321,13 +330,19 @@ public sealed class QuestNpcInteractionUI : MonoBehaviour
         // TraderNpcInteractionUI.Refresh(), for the same reason: the Talk cursor + HoverOutline
         // (D-030/D-055) already say this NPC is interactable). The "?"/"!" marker above their head
         // stays -- it's the always-visible quest-availability indicator, not a hover prompt.
-        _promptRoot.SetActive(false);
+        HidePrompt();
+    }
+
+    private void HidePrompt()
+    {
+        if (_promptRoot != null)
+            _promptRoot.SetActive(false);
     }
 
     private void InitializeMarkerPresentation()
     {
         if (_markerText == null)
-            return;
+            _markerText = CreateRuntimeMarker();
 
         _markerText.rectTransform.sizeDelta = MarkerSize;
         _markerText.fontSize = 56f;
@@ -358,6 +373,26 @@ public sealed class QuestNpcInteractionUI : MonoBehaviour
         _markerImage.preserveAspect = true;
         _availableMarker = Resources.Load<Sprite>(AvailableMarkerResource);
         _turnInMarker = Resources.Load<Sprite>(TurnInMarkerResource);
+    }
+
+    /// <summary>NPCs without an authored InteractionCanvas (MapDuy's Edyth and Badda) get the same
+    /// marker at runtime, so quest content does not require duplicating that canvas per scene.</summary>
+    private TMP_Text CreateRuntimeMarker()
+    {
+        var canvasObject = new GameObject("QuestMarkerCanvas", typeof(RectTransform), typeof(Canvas));
+        canvasObject.transform.SetParent(transform, false);
+        canvasObject.transform.localPosition = _runtimeMarkerOffset;
+        canvasObject.transform.localScale = Vector3.one * 0.01f;
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = 100;
+
+        var markerObject = new GameObject("QuestMarker", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        markerObject.transform.SetParent(canvasObject.transform, false);
+        TMP_Text marker = markerObject.GetComponent<TMP_Text>();
+        marker.raycastTarget = false;
+        return marker;
     }
 
     private void SetMarker(Sprite sprite, string fallbackText)

@@ -19,9 +19,9 @@ public sealed class InventoryTabbedPrefabTests
         var layout=prefab.GetComponentInChildren<GridLayoutGroup>(true);
         var scroll=prefab.GetComponentsInChildren<RectTransform>(true).First(x=>x.name=="GridScrollView");
         Assert.That(layout.cellSize.x*6+layout.spacing.x*5+layout.padding.horizontal,
-            Is.LessThanOrEqualTo(scroll.sizeDelta.x));
+            Is.LessThanOrEqualTo(scroll.rect.width));
         Assert.That(layout.cellSize.y*5+layout.spacing.y*4+layout.padding.vertical,
-            Is.LessThanOrEqualTo(scroll.sizeDelta.y));
+            Is.LessThanOrEqualTo(scroll.rect.height));
     }
 
     [Test]

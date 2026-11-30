@@ -164,7 +164,7 @@ public sealed class DevPanelController : MonoBehaviour
     private void GiveGold(int amount)
     {
         if (InventoryManager.Instance == null) { SetFeedback("InventoryManager not found in scene."); return; }
-        InventoryManager.Instance.AddGold(amount);
+        InventoryManager.Instance.AddGold(amount, "debug");
         SetFeedback($"Added {amount} Gold.");
     }
 

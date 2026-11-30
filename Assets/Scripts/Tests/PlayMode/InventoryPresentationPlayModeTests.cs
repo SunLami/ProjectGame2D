@@ -46,7 +46,7 @@ public sealed class InventoryPresentationPlayModeTests
             var ui=instance.GetComponentInChildren<InventoryUI>(true);
             Assert.That(ui,Is.Not.Null);
             var snapshot=JsonUtility.ToJson(inventory.ToSaveData());
-            ui.SelectCategory(InventoryCategory.Resources);
+            ui.SelectCategory(InventoryCategory.Others); // Seeds are grouped under Others.
             var cells=ui.GetComponentsInChildren<InventorySlotUI>(false);
             var occupied=cells.Where(x=>x.Item!=null).ToArray();
             Assert.That(occupied.Length,Is.EqualTo(1));

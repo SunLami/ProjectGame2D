@@ -428,7 +428,7 @@ public sealed class QuestManager : MonoBehaviour
         if (grants.Count > 0 && !inventory.TryAddBatch(grants))
             return false;
         if (supplies.Gold > 0)
-            inventory.AddGold(supplies.Gold);
+            inventory.AddGold(supplies.Gold, "quest_supplies");
         if (supplies.Experience > 0)
             PlayerStat.Instance?.AddExperience(supplies.Experience);
         return true;
@@ -577,7 +577,7 @@ public sealed class QuestManager : MonoBehaviour
         }
 
         if (rewards.Gold > 0)
-            InventoryManager.Instance?.AddGold(rewards.Gold);
+            InventoryManager.Instance?.AddGold(rewards.Gold, "quest_reward");
         if (rewards.Experience > 0)
             PlayerStat.Instance?.AddExperience(rewards.Experience);
     }

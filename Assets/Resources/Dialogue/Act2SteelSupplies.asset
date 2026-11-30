@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14c148da086a4444f9dc223cd131312a, type: 3}
+  m_Name: Act2SteelSupplies
+  m_EditorClassIdentifier: ProjectGame2D.Runtime::DialogueDefinition
+  _dialogueId: dialogue.act2.steel_supplies
+  _initialNodeId: line_1
+  _nodes:
+  - _nodeId: line_1
+    _speakerName: Wigheard
+    _portrait: {fileID: 0}
+    _text: "Frawand. Take these notes on the materials of our land. Ask me for the Game Encyclopedia whenever you wish to read them."
+    _nextNodeId: line_2
+    _outcomeId: 
+    _choices: []
+  - _nodeId: line_2
+    _speakerName: Wigheard
+    _portrait: {fileID: 0}
+    _text: "From here you may explore freely. If I were you, I would start at Stiflungen Woods."
+    _nextNodeId: line_3
+    _outcomeId: 
+    _choices: []
+  - _nodeId: line_3
+    _speakerName: Wigheard
+    _portrait: {fileID: 0}
+    _text: "Before you go far, visit Edyth there and re-supply your potions."
+    _nextNodeId: 
+    _outcomeId: visit
+    _choices: []

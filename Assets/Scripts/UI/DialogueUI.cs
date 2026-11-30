@@ -243,11 +243,14 @@ public sealed class DialogueUI : MonoBehaviour
     private void BuildChoices()
     {
         Button[] slots = _choiceRoot.GetComponentsInChildren<Button>(true);
-        int count = Mathf.Min(_currentNode.Choices.Count, slots.Length);
-        for (int index = 0; index < count; index++)
+        int slotIndex = 0;
+        foreach (DialogueChoiceDefinition choice in _currentNode.Choices)
         {
-            DialogueChoiceDefinition choice = _currentNode.Choices[index];
-            Button button = slots[index];
+            if (!IsChoiceUnlocked(choice))
+                continue;
+            if (slotIndex >= slots.Length)
+                break;
+            Button button = slots[slotIndex++];
             button.gameObject.SetActive(true);
             TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
             label.text = choice.Text;
@@ -262,6 +265,12 @@ public sealed class DialogueUI : MonoBehaviour
         Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate(_choiceRoot as RectTransform);
     }
+
+    private static bool IsChoiceUnlocked(DialogueChoiceDefinition choice) =>
+        string.IsNullOrEmpty(choice.RequiredAcceptedQuestId)
+        || (QuestManager.Instance != null
+            && QuestManager.Instance.GetStatus(choice.RequiredAcceptedQuestId)
+                is QuestStatus.Active or QuestStatus.ReadyToTurnIn or QuestStatus.Completed);
 
     private void SelectChoice(string nextNodeId)
     {
