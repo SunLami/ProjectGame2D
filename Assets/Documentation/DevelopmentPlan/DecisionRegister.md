@@ -1232,3 +1232,11 @@ Decision:
   cohort/source/store.
 
 Details and the full event table: [Analytics Tracking](AnalyticsTracking.md).
+
+## D-126 — Full screen fills the display (Accepted, owner 2026-11-30)
+
+Full screen always uses the main display's native resolution, at launch and when toggled in Settings, so a resolution
+saved by an earlier run can no longer letterbox the game. Switching to windowed mode uses a 16:9 window at 80% of the
+display. `SettingsService` owns this; no setting key or save data changes. The app is named Orynthals with
+`Assets/Icons/GameIcon.png`; the product-name change moves `persistentDataPath`, so older `ProjectGame2D` saves are
+not read by the new build. UI on 16:10 and ultrawide displays still needs a manual check.

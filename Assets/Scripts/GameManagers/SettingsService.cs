@@ -49,7 +49,8 @@ public sealed class SettingsService : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         Current = Load();
-        ApplyCurrent();
+        ApplyAudioSettings();
+        ApplyDisplayMode(Current.FullScreen, resizeWindow: false);
     }
 
     public void SetSfxVolume(float value)
@@ -91,15 +92,40 @@ public sealed class SettingsService : MonoBehaviour
 
     private void Replace(SettingsSnapshot next)
     {
+        bool displayModeChanged = next.FullScreen != Current.FullScreen;
         Current = next;
-        ApplyCurrent();
+        ApplyAudioSettings();
+        if (displayModeChanged)
+            ApplyDisplayMode(next.FullScreen, resizeWindow: true);
         Changed?.Invoke(Current);
     }
 
-    private void ApplyCurrent()
+    /// <summary>Full screen always uses the display's native resolution. Setting only
+    /// Screen.fullScreen keeps whatever size Unity last saved (for example an old window or an
+    /// ultrawide display), which letterboxes the game (D-126).</summary>
+    private static void ApplyDisplayMode(bool fullScreen, bool resizeWindow)
     {
-        ApplyAudioSettings();
-        Screen.fullScreen = Current.FullScreen;
+        if (Application.isEditor)
+            return;
+
+        int displayWidth = Display.main.systemWidth;
+        int displayHeight = Display.main.systemHeight;
+
+        if (fullScreen)
+        {
+            Screen.SetResolution(displayWidth, displayHeight, FullScreenMode.FullScreenWindow);
+        }
+        else if (resizeWindow)
+        {
+            // Leave room for the title bar and Dock/taskbar, and keep the 16:9 authoring ratio.
+            float scale = Mathf.Min(displayWidth * 0.8f / 16f, displayHeight * 0.8f / 9f);
+            Screen.SetResolution(
+                Mathf.RoundToInt(scale * 16f), Mathf.RoundToInt(scale * 9f), FullScreenMode.Windowed);
+        }
+        else
+        {
+            Screen.fullScreen = false;
+        }
     }
 
     private static SettingsSnapshot Load()
