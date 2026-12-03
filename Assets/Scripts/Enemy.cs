@@ -543,7 +543,7 @@ public class Enemy : MonoBehaviour, IDamageable, ISlowable, IPullable, IVulnerab
         if (!_experienceGranted && _experienceReward > 0)
         {
             _experienceGranted = true;
-            PlayerStat.Instance?.AddExperience(_experienceReward);
+            ExperiencePopup.Grant(_experienceReward, transform.position);
         }
 
         _desiredVelocity = Vector2.zero;

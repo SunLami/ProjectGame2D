@@ -166,7 +166,7 @@ public sealed class ResourceNodeInteractable : MonoBehaviour, IPersistentWorldOb
             if (grant.Item == grants[0].Item)
                 gatheredQuantity += grant.Quantity;
         if (_definition != null)
-            PlayerStat.Instance?.AddExperience(_definition.ExperienceReward);
+            ExperiencePopup.Grant(_definition.ExperienceReward, transform.position);
         QuestDomainEvents.RaiseResourceGathered(ResourceId, Mathf.Max(1, gatheredQuantity), _areaId);
 
         _nextRespawnUtcTicks = DateTime.UtcNow.Ticks + TimeSpan.FromSeconds(RespawnSeconds).Ticks;

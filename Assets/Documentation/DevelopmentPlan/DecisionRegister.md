@@ -1282,3 +1282,13 @@ not per hit. No save change. Values: [Resource Content](ResourceContent.md).
 - `QuestDefinition.CompletionMessage` shows a centred popup after live completion; the last quest uses
   "Act I Completed!!!". Restoring a save never repeats it.
 - MapDuy gains `QuestDirectionIndicator`, its overlay, and a `QuestNpcRouteMarker` on the south exit for village NPCs.
+
+## D-130 — EXP text, Slime2 reach, God Mode toggle (Accepted, owner 2026-12-01)
+
+- Kills (enemies, wildlife) and fully harvested resource nodes grant EXP through `ExperiencePopup.Grant`, which shows
+  "+N EXP" rising from the source. Amounts are unchanged. Quest and debug EXP show no text. Follows the Play Mode-only
+  rule of the shared damage number.
+- Melee swings start only when the hitbox really overlaps the player's body (0.04 inset instead of 0.05 padding), for
+  every enemy with directional hitboxes. Slime2 Left/Right/Up hitboxes now reach past its solid body, which used to push
+  the player out of range. Damage values are unchanged; the side and top attacks can now land.
+- The Dev Panel God Mode toggle always shows the current player's state. God Mode still resets on map change (D-054).

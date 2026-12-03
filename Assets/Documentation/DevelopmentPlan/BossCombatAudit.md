@@ -113,3 +113,5 @@ Thời gian hạ của người thật ước tính ≈ thời gian bot × 2 (�
 MapDuy enemies and wildlife show the shared boss-style floating damage number for accepted hits, including finishing hits. Enemy vulnerability modifiers are reflected in the number.
 
 MapDuy damage numbers are only created during Play Mode because the TextMeshPro outline creates a renderer material instance.
+
+Kills and harvested nodes also show "+N EXP" through `ExperiencePopup` (D-130).
