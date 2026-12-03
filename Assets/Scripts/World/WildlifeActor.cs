@@ -235,7 +235,7 @@ public sealed class WildlifeActor : MonoBehaviour, IDamageable
         _body.linearVelocity = Vector2.zero;
         CrowdSeparation.Unregister(_body);
         if (_definition != null && _definition.ExperienceReward > 0)
-            PlayerStat.Instance?.AddExperience(_definition.ExperienceReward);
+            ExperiencePopup.Grant(_definition.ExperienceReward, transform.position);
         Died?.Invoke();
         if (_definition != null) QuestDomainEvents.RaiseEnemyKilled(_definition.AnimalId, string.Empty);
         if (_animator != null && _deathAnimationDuration > 0f)

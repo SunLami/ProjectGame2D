@@ -67,7 +67,16 @@ public sealed class DevPanelController : MonoBehaviour
         {
             RefreshTeleportButtons();
             RefreshSeedStartingItemsToggle();
+            RefreshGodModeToggle();
         }
+    }
+
+    // Every map has its own PlayerStat, which starts without God Mode, while this panel lives in
+    // Bootstrap. The toggle must always show the current player's real state.
+    private void Update()
+    {
+        if (_panelRoot.activeSelf)
+            RefreshGodModeToggle();
     }
 
     public void ClosePanel() => _panelRoot.SetActive(false);
@@ -169,6 +178,12 @@ public sealed class DevPanelController : MonoBehaviour
     }
 
     // ------------------------------------------------------------------------------------ Combat
+
+    private void RefreshGodModeToggle()
+    {
+        PlayerStat stat = PlayerStat.Instance;
+        _godModeToggle.SetIsOnWithoutNotify(stat != null && stat.IsInvulnerable);
+    }
 
     private void OnGodModeChanged(bool enabled)
     {

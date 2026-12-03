@@ -139,6 +139,7 @@ public sealed class EnemyUniversal : MonoBehaviour, IDamageable, ISlowable, IPul
     /// <summary>Safety net: an attack state that outlives this (e.g. the animator could not enter the
     /// attack clip, so FinishAttackAnimation never fired) is finished from code.</summary>
     private const float AttackWatchdogSeconds = 2.5f;
+    private const float MeleeOverlapInset = 0.04f;
 
     public float Health => _currentHealth;
     public float MaxHealth => _maxHealth * EncounterLevel.HealthMultiplier(Level);
@@ -500,7 +501,9 @@ public sealed class EnemyUniversal : MonoBehaviour, IDamageable, ISlowable, IPul
             return false;
 
         Bounds body = PlayerBodyBounds();
-        Rect target = new(body.min.x - 0.05f, body.min.y - 0.05f, body.size.x + 0.1f, body.size.y + 0.1f);
+        // Shrunk, not padded: a swing that starts must really overlap the body, or it plays and misses.
+        Rect target = new(body.min.x + MeleeOverlapInset, body.min.y + MeleeOverlapInset,
+            Mathf.Max(0.02f, body.size.x - 2f * MeleeOverlapInset), Mathf.Max(0.02f, body.size.y - 2f * MeleeOverlapInset));
         Vector2 toPlayer = (Vector2)body.center - pivot;
         Vector2 primary = FacingFilter.ToCardinal(toPlayer);
         Vector2 secondary = Mathf.Abs(toPlayer.x) > Mathf.Abs(toPlayer.y)
@@ -958,7 +961,7 @@ public sealed class EnemyUniversal : MonoBehaviour, IDamageable, ISlowable, IPul
 
         _killRewardsGranted = true;
         if (_experienceReward > 0)
-            PlayerStat.Instance?.AddExperience(_experienceReward);
+            ExperiencePopup.Grant(_experienceReward, transform.position);
         if (_goldReward > 0)
             InventoryManager.Instance?.AddGold(_goldReward, "enemy_kill");
     }

@@ -146,7 +146,7 @@ public sealed class DamageNumber : MonoBehaviour
     private float _age;
     private float _scale;
     private Vector2 _drift;
-    private const float Life = 0.85f;
+    private float _life = 0.85f;
 
     public static DamageNumber Spawn(Vector2 position, string value, Color color, float scale)
     {
@@ -167,10 +167,17 @@ public sealed class DamageNumber : MonoBehaviour
         return number;
     }
 
+    /// <summary>Straight upward rise with a longer life, for reward text.</summary>
+    public void RiseStraight(float speed, float life)
+    {
+        _drift = new Vector2(0f, speed);
+        _life = life;
+    }
+
     private void Update()
     {
         _age += Time.unscaledDeltaTime;
-        float k = _age / Life;
+        float k = _age / _life;
         if (k >= 1f)
         {
             Destroy(gameObject);

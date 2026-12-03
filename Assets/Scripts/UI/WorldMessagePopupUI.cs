@@ -8,9 +8,16 @@ public sealed class WorldMessagePopupUI : MonoBehaviour
 {
     private const string BoardResource =
         "UI/SessionUX/DarkInventoryStyle/session_confirmation_board_v3";
+    private const string ActCompletionMessage = "Act I Completed!!!";
+    private const string ActCompletionBoardResource = "UI/ActCompletion/act_completion_board_v1";
+    private const string ActCompletionButtonResource = "UI/ActCompletion/act_completion_button_v1";
 
     private static WorldMessagePopupUI _instance;
     private bool _ownsDialogueState;
+    private Image _boardImage;
+    private Image _buttonImage;
+    private Sprite _defaultBoardSprite;
+    private Color _defaultButtonColor;
 
     public static void Show(string message) => Show("AREA UNAVAILABLE", message);
 
@@ -25,7 +32,7 @@ public sealed class WorldMessagePopupUI : MonoBehaviour
 
         if (_instance == null)
             _instance = Build();
-        _instance.Open(title, message);
+        _instance.Open(title, message, title == ActCompletionMessage);
     }
 
     private static WorldMessagePopupUI Build()
@@ -50,6 +57,8 @@ public sealed class WorldMessagePopupUI : MonoBehaviour
         Stretch(dim.rectTransform);
 
         RectTransform board = CreateBoard(parent, new Vector2(480f, 224f));
+        _boardImage = board.GetComponent<Image>();
+        _defaultBoardSprite = _boardImage.sprite;
 
         TMP_Text title = CreateText("Title", board, "AREA UNAVAILABLE", 28f,
             new Color(1f, 0.83f, 0.34f, 1f));
@@ -61,6 +70,8 @@ public sealed class WorldMessagePopupUI : MonoBehaviour
 
         Image buttonImage = CreateImage("OkButton", board,
             new Color(0.05f, 0.22f, 0.43f, 1f));
+        _buttonImage = buttonImage;
+        _defaultButtonColor = buttonImage.color;
         SetRect(buttonImage.rectTransform, new Vector2(0f, -62f), new Vector2(130f, 40f));
         Button button = buttonImage.gameObject.AddComponent<Button>();
         button.targetGraphic = buttonImage;
@@ -75,9 +86,30 @@ public sealed class WorldMessagePopupUI : MonoBehaviour
     private TMP_Text _titleText;
     private TMP_Text _messageText;
 
-    private void Open(string title, string message)
+    private void Open(string title, string message, bool actCompletion)
     {
         bool announcement = string.IsNullOrEmpty(message);
+        if (actCompletion)
+        {
+            _boardImage.sprite = Resources.Load<Sprite>(ActCompletionBoardResource);
+            _boardImage.type = Image.Type.Simple;
+            _boardImage.color = Color.white;
+            _boardImage.preserveAspect = true;
+            _buttonImage.sprite = Resources.Load<Sprite>(ActCompletionButtonResource);
+            _buttonImage.type = Image.Type.Simple;
+            _buttonImage.color = Color.white;
+        }
+        else
+        {
+            _boardImage.sprite = _defaultBoardSprite;
+            _boardImage.type = Image.Type.Simple;
+            _boardImage.color = _defaultBoardSprite == null
+                ? new Color(0.12f, 0.09f, 0.07f, 0.98f)
+                : Color.white;
+            _buttonImage.sprite = null;
+            _buttonImage.type = Image.Type.Simple;
+            _buttonImage.color = _defaultButtonColor;
+        }
         _titleText.text = title;
         _titleText.fontSize = announcement ? 36f : 28f;
         _titleText.rectTransform.anchoredPosition = new Vector2(0f, announcement ? 20f : 55f);

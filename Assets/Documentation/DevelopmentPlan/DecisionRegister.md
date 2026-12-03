@@ -1260,7 +1260,11 @@ Four quests continue from `quest.act1.far_from_your_kind`: `quest.act2.first_ste
 - Superseded by D-129: Cenhelm no longer has a side quest or shop.
 - `DialogueChoiceDefinition` can require an accepted quest. `QuestNpcInteractionUI` creates its marker when none is
   authored. `QuestNpcRouteMarker` on MapNhat's north exit points navigation at Edyth and Badda from the village.
-- `GameEncyclopediaUI` is a base prefab awaiting owner art. The owner note text is in
+- `GameEncyclopediaUI` uses owner-approved board, tab, close, and divider sprites from
+  `Assets/Resources/UI/Encyclopedia/LightFantasy/`; Act I completion uses its dedicated popup board and button in
+  `Assets/Resources/UI/ActCompletion/`. Tabs and the OK button are drawn as Simple images (9-slice borders are taller
+  than the controls); the open page uses `encyclopedia_tab_selected_v2`, and the body has a scrollbar. The owner note
+  text remains in
   `Assets/Game/Encyclopedia/GameEncyclopedia.asset`. Its gathering values are implemented by D-128.
 
 ## D-128 — Gathering matches the Game Encyclopedia (Accepted, owner 2026-11-30)
@@ -1278,3 +1282,13 @@ not per hit. No save change. Values: [Resource Content](ResourceContent.md).
 - `QuestDefinition.CompletionMessage` shows a centred popup after live completion; the last quest uses
   "Act I Completed!!!". Restoring a save never repeats it.
 - MapDuy gains `QuestDirectionIndicator`, its overlay, and a `QuestNpcRouteMarker` on the south exit for village NPCs.
+
+## D-130 — EXP text, Slime2 reach, God Mode toggle (Accepted, owner 2026-12-01)
+
+- Kills (enemies, wildlife) and fully harvested resource nodes grant EXP through `ExperiencePopup.Grant`, which shows
+  "+N EXP" rising from the source. Amounts are unchanged. Quest and debug EXP show no text. Follows the Play Mode-only
+  rule of the shared damage number.
+- Melee swings start only when the hitbox really overlaps the player's body (0.04 inset instead of 0.05 padding), for
+  every enemy with directional hitboxes. Slime2 Left/Right/Up hitboxes now reach past its solid body, which used to push
+  the player out of range. Damage values are unchanged; the side and top attacks can now land.
+- The Dev Panel God Mode toggle always shows the current player's state. God Mode still resets on map change (D-054).
